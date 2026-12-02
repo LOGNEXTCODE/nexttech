@@ -745,15 +745,14 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
 
   <!-- INTRO -->
   <div class="intro" onmouseenter="trackSection('intro')" data-i18n-html="intro">
-    Te damos la bienvenida a NextTech, tu cita mensual con la actualidad en inteligencia artificial y ciberseguridad. Cada primer miércoles de mes, novedades, guías prácticas y recursos para el día a día.
+    {{INTRO_TEXTO}}
   </div>
 
-  <!-- BIENVENIDA INTEGRADA — OBLIGATORIO POR EDICIÓN:
-       El texto de arriba es la base genérica. En cada edición se sustituye por la
-       bienvenida integrada: arranca con la identidad de NextTech y sigue con
-       "En esta edición #NN — Mes Año: ..." + resumen propio del contenido del mes.
-       Actualizar también la clave "intro" del I18N (es/en/fr).
-       Patrón de referencia: 03/index.html. -->
+  <!-- BIENVENIDA INTEGRADA: la redacta generator.py cada edición (clave "intro"):
+       arranca con la identidad de NextTech y sigue con "En esta edición #NN, Mes Año: ..."
+       + resumen propio del contenido del mes. translator.py la lleva a la clave "intro"
+       del I18N (es/en/fr). Se revisa y retoca a mano como el resto.
+       Patrón de referencia: 03/index.html (con «vosotros» y rayas, ya no válidos). -->
 
   <!-- SEPARADOR -->
   <div class="sep"></div>
