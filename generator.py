@@ -210,6 +210,30 @@ def _privacidad_ya_tratadas(current_edition: str) -> str:
     return "\n".join(f"     · {t}" for t in titulos)
 
 
+def _bienvenida_anterior(current_edition: str) -> str:
+    """
+    Bienvenida (div .intro) de la última edición del repo anterior a la en curso, en
+    texto plano, para que el prompt no repita su estructura (Regla · Bienvenida del
+    CLAUDE.md: prohibido repetir estructura dos ediciones seguidas).
+    """
+    root = os.path.dirname(os.path.abspath(__file__))
+    try:
+        carpetas = sorted(d for d in os.listdir(root)
+                          if re.fullmatch(r"\d{2}", d) and d < current_edition)
+    except OSError:
+        carpetas = []
+    for carpeta in reversed(carpetas):
+        try:
+            with open(os.path.join(root, carpeta, "index.html"), encoding="utf-8") as f:
+                m = re.search(r'<div class="intro"[^>]*>(.*?)</div>', f.read(), re.S)
+        except OSError:
+            continue
+        if m:
+            texto = re.sub(r"<[^>]+>", "", m.group(1))
+            return f"#{carpeta}: " + " ".join(texto.split())
+    return "(ninguna todavía)"
+
+
 # ─── SELECCIÓN Y REDACCIÓN ─────────────────────────────────────────────────────
 
 def select_and_draft(articles: List[Dict], warnings: List[str] = None) -> Dict:
@@ -289,7 +313,7 @@ PASO 2 — REDACCIÓN (con estas restricciones obligatorias)
 • URLs: siempre de los artículos proporcionados. NUNCA inventadas.
 • ESTO_PASO, CASO_REAL, CONSEJO, RETO, IA_DIA y PRIVACIDAD: campo "imagen": elige UNA palabra exacta: cybersecurity, data-breach, hacker, network, server, cloud, code, ai, robot, phishing, privacy, energy, business, mobile, spain, technology
   Usa una palabra DISTINTA en cada sección: son seis cabeceras visuales seguidas y repetir tema deja la edición con dos fotos parecidas.
-• intro: 2-3 líneas. Cálida, directa. "Tu cita mensual", primer miércoles, recursos. Sin usar la palabra "newsletter". Mencionar edición #{EDITION_NUMBER}.
+• intro: bienvenida integrada de 2-3 frases (ver punto 8 de la estructura). Debe contener "En esta edición #{EDITION_NUMBER}, {mes_actual}:". Sin usar la palabra "newsletter".
 • radar: EXACTAMENTE 4 ítems, de fuentes distintas.
 • enlaces: EXACTAMENTE 3 recursos (1 artículo, 1 vídeo, 1 quiz/herramienta).
 • Para cada sección incluye el campo 'fuente' con el nombre del medio original
@@ -353,7 +377,16 @@ SECCIONES A GENERAR
    - tipo "quiz": herramienta interactiva, test o quiz de seguridad
    Cada uno con descripcion (1 línea de por qué merece la pena) y fuente.
 
-8. INTRO: 2-3 líneas de apertura. Cálida, directa, que enganche. Sin usar "newsletter".
+8. INTRO (bienvenida integrada, es lo primero que se lee en la web y en el correo):
+   - Arranca con la identidad de NextTech (cita de cada primer miércoles con la actualidad
+     en IA y ciberseguridad) y sigue con "En esta edición #{EDITION_NUMBER}, {mes_actual}:"
+     + un resumen propio de lo que trae ESTA edición (2-3 temas concretos de las secciones,
+     sin copiar sus titulares). Cierra con una frase que enganche.
+   - Incluye el lema "Somos Nexters" en algún punto, pero NO en la primera frase.
+   - «Tú», sin ego («ahora puedes», no «hemos implementado»), sin rayas (— –), sin
+     "newsletter" y sin coletillas de ediciones anteriores.
+   - Estructura DISTINTA de la bienvenida anterior (no repitas su arranque ni su cierre):
+     {_bienvenida_anterior(EDITION_NUMBER)}
 
 9. PRIVACIDAD ("Privacidad al día", serie mensual ligada a la certificación ISO 27701
    de LOGNEXT): UNA buena práctica de protección de datos personales que cualquier
@@ -471,6 +504,13 @@ def verify_content(content: Dict, edition: str) -> List[str]:
         ya = _privacidad_ya_tratadas(edition).lower()
         if privacidad["titulo"].strip().lower() in ya:
             issues.append(f"privacidad repite una práctica ya publicada: '{privacidad['titulo']}'")
+
+    intro = content.get("intro", "")
+    if not intro.strip():
+        issues.append("intro vacía: la bienvenida integrada es obligatoria")
+    elif f"#{edition}" not in intro:
+        issues.append(f"intro sin 'En esta edición #{edition}': la bienvenida debe presentar la edición")
+    # Las rayas en la bienvenida NO bloquean: son un aviso de review_warnings().
 
     enlaces = content.get("enlaces", [])
     if len(enlaces) != 3:
@@ -598,8 +638,12 @@ def _comprobar_enlace(url: str, patrocinio: bool = False) -> Optional[str]:
 
 def review_warnings(content: Dict) -> List[str]:
     """Avisos para la revisión humana: enlaces rotos, fuentes que parecen patrocinadas,
-    «vosotros» y exceso de «este mes». Ninguno bloquea la generación."""
+    «vosotros», exceso de «este mes» y rayas en la bienvenida. Ninguno bloquea la generación."""
     avisos = []
+
+    intro = content.get("intro", "")
+    if "—" in intro or "–" in intro:
+        avisos.append("Bienvenida con rayas (— –): sustitúyelas por comas, dos puntos o paréntesis")
 
     for seccion, url in _enlaces_de(content):
         motivo = _comprobar_enlace(url, patrocinio=seccion in _SECCIONES_FUENTE)
@@ -772,19 +816,19 @@ def render_template(content: Dict, edition: str) -> str:
     for ed_num in published_past:
         ed_str = f"{ed_num:02d}"
         ed_mes = _next_month_label(year, month, ed_num - edition_int)
-        footer_editions += f'<li><a href="/{ed_str}/">#{ed_str} — {ed_mes}</a></li>\n'
+        footer_editions += f'<li><a href="/{ed_str}/">#{ed_str} · {ed_mes}</a></li>\n'
     # Edición actual (NOW) + 2 próximas
     for delta in range(3):
         ed_num = edition_int + delta
         ed_str = f"{ed_num:02d}"
         ed_mes = _next_month_label(year, month, delta)
         if delta == 0:
-            footer_editions += f'<li><a href="/{ed_str}/">#{ed_str} — {ed_mes}{now_badge}</a></li>\n'
+            footer_editions += f'<li><a href="/{ed_str}/">#{ed_str} · {ed_mes}{now_badge}</a></li>\n'
         else:
             # Clase con override body.light (definida en web_template.html y en
             # editions-nav.js) — nunca color fijo inline, que no cambia de tema.
             footer_editions += (
-                f'<li><span class="ed-foot-soon">→ #{ed_str} — próximamente</span></li>\n'
+                f'<li><span class="ed-foot-soon">→ #{ed_str} · próximamente</span></li>\n'
             )
 
     # Fuente blocks — se inyectan ANTES de que los placeholders de URL sean sustituidos,

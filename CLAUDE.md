@@ -398,10 +398,13 @@ falla, la edición no sale:
 - [ ] **Banner/intro propio de la edición** — texto específico del tema del mes,
       nunca el genérico de plantilla ni el heredado de otra edición.
 - [ ] **Bienvenida integrada de la edición** — la bienvenida arranca con la
-      identidad de NextTech y sigue con «En esta edición #NN — Mes Año: …» +
+      identidad de NextTech y sigue con «En esta edición #NN, Mes Año: …» +
       resumen propio del contenido del mes, en ES/EN/FR (clave i18n `intro`).
-      Un solo bloque, no dos. La nota del patrón está comentada en
-      `web_template.html`; referencia: `03/index.html`.
+      Un solo bloque, no dos. Desde la #08 la redacta `generator.py` (clave
+      `intro` → `{{INTRO_TEXTO}}` en `web_template.html`; `verify_content()` falla
+      si falta o no nombra la edición; si lleva rayas solo avisa) y se revisa a mano.
+      Hasta la #07 la plantilla traía un texto genérico fijo y había que
+      sustituirlo a mano. Referencia de estructura: `03/index.html`.
 - [ ] **Toggle de tema oscuro/claro** presente y funcional (botón `#theme-toggle`,
       `localStorage 'nl-theme'`, canvas de partículas en claro). Probar que conmuta.
 - [ ] **Logo en SVG idéntico al de referencia** (texto NEXT blanco + TECH naranja a
@@ -591,6 +594,7 @@ revisión»):
   suelto no se busca porque sale en casi todos los pies de página.
 - «Vosotros», «vuestro», «os», «habéis»… en el texto generado o en NextStep.
 - «Este mes» / «esta semana» más de una vez.
+- Rayas (— –) en la bienvenida (`intro`).
 - NextStep sin texto (`nextstep/NN.json` ausente): la sección no se muestra.
 
 ### 3. Sin relleno — una idea por sección
@@ -635,11 +639,12 @@ Claude recibe el aviso y marca las secciones afectadas con
   "fuente · mes año") se usa el punto medio `·`, que ya es el separador de la casa.
 - Aplicado por primera vez en la #05 (commit de 29-sep-2026). Las #01-#04 se
   quedan como están: no se reescriben ediciones ya publicadas.
-- ⚠️ **Pendiente**: `editions-nav.js` (compartido por TODAS las ediciones) sigue
-  generando ` — ` en el listado del footer (`var label = ' — ' + e.label` y el
-  teaser `'— próximamente'`), y reescribe ese `<ul>` por JS al cargar. Mientras no
-  se cambie ahí, el footer de la #05 muestra rayas en runtime aunque su HTML no las
-  tenga. Cambiarlo afecta al footer de #01-#04, así que requiere decisión explícita.
+- **Footer de ediciones sin rayas y traducido (2-dic-2026):** `editions-nav.js`
+  (compartido por TODAS las ediciones, #01-#04 incluidas, por decisión de Miguel)
+  pinta «#NN · Mes Año» y «→ #NN · próximamente», con el mes y «próximamente»
+  en el idioma de la página (EN «coming soon», FR «prochainement»). Se repinta al
+  cambiar de idioma observando `<html lang>`, que fija `applyLang()` en todas las
+  ediciones. El fallback estático que escribe `generator.py` también usa «·».
 
 ### Regla · Sección fija "NextStep · Mejora continua" (desde la #07)
 - Sustituye a la antigua «Novedades del Departamento IT»: es el lugar donde IT comunica
