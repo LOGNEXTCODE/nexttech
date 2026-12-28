@@ -49,7 +49,7 @@ nexttech/
 ├── .github/workflows/aprobar.yml   # Manual (1 clic): marca una edición como APROBADA en published.json
 ├── .github/workflows/portada.yml   # Cron: miércoles 04:17 UTC + respaldo 05:47 UTC — conmuta la portada a partir del primer miércoles SOLO si hay edición aprobada
 ├── portada_estado.py                # Decide si portada.yml conmuta: fecha (hoy ≥ día de publicación) + candados. No modifica nada
-├── published.json                   # Doble candado: {"publicada": NN, "aprobada": NN} — la fuente de verdad de la portada
+├── published.json                   # Doble candado: {"publicada": NN, "aprobada": NN} — la fuente de verdad de la portada. Campo opcional "fechas": {"NN": "YYYY-MM-DD"} para una edición que no sale el primer miércoles (la #08, el 13-ene-2027)
 ├── avisar.py                        # Aviso breve por correo (Graph API) — lo usan portada.yml si no puede conmutar y monthly.yml si la generación falla
 ├── main.py                          # Orquestador principal
 ├── pubdate.py                       # Calendario: primer miércoles, generación −14 días y número de edición; lee PUBLICATION_DATE + meses en español

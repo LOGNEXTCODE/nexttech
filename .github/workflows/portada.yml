@@ -20,7 +20,9 @@ env:
 # una pasada del primer miércoles que GitHub lanzara ya en jueves veía «hoy no
 # es miércoles» y no conmutaba, sin avisar. Ahora esa pasada, o la del
 # miércoles siguiente si la edición se aprobó tarde, conmuta igual. Una edición
-# aprobada antes de su fecha NO se adelanta. La decisión la toma
+# aprobada antes de su fecha NO se adelanta. Si una edición no sale el primer
+# miércoles, su día va en "fechas" de published.json (p. ej. la #08, el 13 de
+# enero de 2027) y sustituye al primer miércoles. La decisión la toma
 # portada_estado.py (probado con fechas simuladas).
 # Si falta la aprobación o la carpeta, NO toca la portada y avisa por correo.
 # El CNAME no se toca nunca.
@@ -83,7 +85,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html editions.json published.json
-          git diff --staged --quiet || git commit -m "Portada → NextTech #${ED} (publicación del primer miércoles)"
+          git diff --staged --quiet || git commit -m "Portada → NextTech #${ED} (publicación)"
           git push origin main
           echo "✅ Portada conmutada a #${ED}."
 

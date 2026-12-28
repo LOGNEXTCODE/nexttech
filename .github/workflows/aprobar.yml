@@ -5,7 +5,8 @@ env:
 
 # Aprobación con UN clic (Miguel, desde Actions → Run workflow).
 # Escribe el flag "aprobada" en published.json. La portada NO cambia aquí:
-# la conmuta portada.yml el primer miércoles (o su dispatch manual), y solo
+# la conmuta portada.yml el día de publicación de la edición (primer miércoles
+# de su mes, o su fecha excepcional de published.json), o su dispatch manual, y solo
 # si la edición está aprobada. Queda auditado: actor en el commit y en el run.
 on:
   workflow_dispatch:
@@ -55,4 +56,5 @@ jobs:
           git add published.json
           git diff --staged --quiet || git commit -m "Edición #${ED} aprobada para publicación (por ${{ github.actor }})"
           git push origin main
-          echo "✅ #${ED} aprobada. La portada conmutará el primer miércoles (portada.yml)."
+          FECHA=$(python3 portada_estado.py fecha "$ED")
+          echo "✅ #${ED} aprobada. La portada conmutará a partir del ${FECHA} (portada.yml)."
