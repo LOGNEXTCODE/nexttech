@@ -120,6 +120,33 @@ class Enfoque(unittest.TestCase):
             self.assertNotIn(retirado, p)
 
 
+class Seguridad(unittest.TestCase):
+    def test_urls_que_no_son_http_se_descartan(self):
+        c = contenido()
+        c["radar"][0]["url"] = "javascript:alert(1)"
+        c["enlaces"][0]["url"] = 'https://medio.example/a" onclick="x'
+        c["ia_dia"]["url"] = "  https://medio.example/articulo-1  "
+        avisos = generator.sanear_urls(c)
+        self.assertEqual(len(avisos), 2)
+        self.assertEqual((c["radar"][0]["url"], c["enlaces"][0]["url"]), ("", ""))
+        self.assertEqual(c["ia_dia"]["url"], "https://medio.example/articulo-1")
+
+    def test_render_no_deja_pasar_esquemas_ni_html_en_el_cierre(self):
+        c = contenido()
+        c["radar"][1]["url"] = "javascript:alert(1)"
+        c["caso_real"]["cierre_it"] = "Nuestro consejo: <img src=x onerror=alert(1)> cuidado."
+        html = generator.render_template(c, "09")
+        self.assertNotIn("javascript:alert", html)
+        self.assertNotIn("<img src=x", html)
+        self.assertIn("&lt;img src=x", html)
+
+    def test_cierre_escapado_en_el_correo(self):
+        os.environ.setdefault("MS_TENANT_ID", "x")
+        import mailer
+        t = mailer._caso_texto({"texto": "Texto.", "cierre_it": "Nuestro consejo: <b>x</b>"})
+        self.assertIn("<strong>Nuestro consejo: &lt;b&gt;x&lt;/b&gt;</strong>", t)
+
+
 class Reparto(unittest.TestCase):
     def test_intercala_las_fuentes(self):
         arts = [{"source": s, "n": i} for s in ("A", "B", "C") for i in range(3)]

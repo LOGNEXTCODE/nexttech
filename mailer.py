@@ -143,7 +143,7 @@ def _build_avisos_html(avisos: list) -> str:
 def _caso_texto(caso: dict) -> str:
     """Texto de la alerta con el cierre propio de IT, si lo hay, en párrafo aparte."""
     texto, cierre = caso.get("texto", ""), (caso.get("cierre_it") or "").strip()
-    return f"{texto}<br><br><strong>{cierre}</strong>" if cierre else texto
+    return f"{texto}<br><br><strong>{html_lib.escape(cierre)}</strong>" if cierre else texto
 
 
 def build_email_html(content: dict, edition: str, web_url: str, timestamp: str) -> str:

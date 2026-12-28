@@ -4,6 +4,7 @@ Usa Claude API para seleccionar noticias y redactar el contenido de cada secció
 Rellena web_template.html con los datos generados — no genera HTML desde cero.
 """
 
+import html as html_lib
 import os
 import json
 import re
@@ -635,6 +636,27 @@ def _textos(obj, key=None):
         yield key, obj
 
 
+def sanear_urls(content: Dict) -> List[str]:
+    """Las URL las escribe el modelo y acaban en atributos href: solo se admiten
+    http y https, y sin caracteres que puedan cerrar el atributo. La que no cumple
+    se vacía (la pieza queda sin enlace) y se avisa. Modifica content."""
+    avisos = []
+    piezas = [(s, content[s]) for s in ("ia_dia", "esto_paso", "caso_real", "consejo") if isinstance(content.get(s), dict)]
+    piezas += [(f"radar {i}", x) for i, x in enumerate(content.get("radar") or [], 1) if isinstance(x, dict)]
+    piezas += [(f"recursos {i}", x) for i, x in enumerate(content.get("enlaces") or [], 1) if isinstance(x, dict)]
+    for nombre, pieza in piezas:
+        url = pieza.get("url")
+        if not url:
+            continue
+        limpia = str(url).strip()
+        if not re.match(r"https?://[^\s\"'<>`\\]+$", limpia, re.I):
+            pieza["url"] = ""
+            avisos.append(f"Enlace de {nombre} descartado por no ser una dirección http(s) válida: {limpia[:80]}")
+        else:
+            pieza["url"] = limpia
+    return avisos
+
+
 def _enlaces_de(content: Dict) -> List[tuple]:
     pares = []
     for seccion in ("ia_dia", "esto_paso", "caso_real", "consejo"):
@@ -844,7 +866,7 @@ def _cierre_it_block(texto: str) -> str:
         return ""
     return ('<div class="card-text" data-i18n="caso-cierre" style="font-weight:600;'
             'border-left:2px solid currentColor;padding-left:14px;margin-bottom:22px;">'
-            f'{texto.strip()}</div>')
+            f'{html_lib.escape(texto.strip(), quote=False)}</div>')
 
 
 def _consejo_link_block(url: str, url_label: str) -> str:
@@ -884,6 +906,7 @@ def _ia_link_texto(fuente: str) -> str:
 def render_template(content: Dict, edition: str) -> str:
     """Lee web_template.html y sustituye todos los {{PLACEHOLDERS}} con el contenido generado."""
     content   = _normalize_quotes(content)  # comillas rectas → tipográficas antes de renderizar
+    sanear_urls(content)                    # defensa final: ningún href que no sea http(s)
     pub       = publication_date()
     mes_upper = mes_label(pub).upper()
     year      = pub.year
@@ -1049,6 +1072,7 @@ def render_template(content: Dict, edition: str) -> str:
 def generate(articles: List[Dict], warnings: List[str] = None) -> tuple:
     """Función principal: devuelve (web_html, content) para web y email."""
     content = select_and_draft(articles, warnings=warnings)
+    pendientes = []   # problemas que siguen tras regenerar: van al correo de revisión
 
     issues = verify_content(content, EDITION_NUMBER, articles)
     if issues:
@@ -1062,16 +1086,19 @@ def generate(articles: List[Dict], warnings: List[str] = None) -> tuple:
             print(f"  ⚠️  Tras reintento quedan {len(issues_retry)} issue(s) — continuando con advertencia")
             for issue in issues_retry:
                 print(f"     • {issue}")
+            pendientes = [f"Sin resolver tras regenerar: {issue}" for issue in issues_retry]
     else:
         print("  ✅ Verificación editorial: OK")
 
     # Avisos para la revisión: no regeneran ni abortan; van al log y al correo de borrador.
+    pendientes = sanear_urls(content) + pendientes
     print("  🔗 Comprobando enlaces y criterios de comunicación...")
     try:
         avisos = review_warnings(content)
     except Exception as e:  # noqa: BLE001: los avisos nunca abortan la generación
         avisos = [f"No se pudieron comprobar los enlaces ni los criterios ({type(e).__name__}: {e}); "
                   "revísalos a mano"]
+    avisos = pendientes + avisos
     print("  🔎 Verificando cada dato contra el artículo enlazado...")
     try:
         from verificador import verificar_fuentes
