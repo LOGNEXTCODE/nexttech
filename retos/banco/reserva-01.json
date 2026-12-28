@@ -1,0 +1,766 @@
+{
+  "edicion": "reserva",
+  "motor": "v1",
+  "nota": "Reto de reserva: se usa si el reto generado no pasa la validación. Escenarios ficticios. Los dominios terminan en .example (reservado: no existe).",
+  "situaciones": [
+    {
+      "id": "factura-comprimida",
+      "canal": "correo",
+      "tipo": "fraude",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "c",
+      "bloques": [
+        {
+          "k": "de",
+          "tipo": "remitente",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "para",
+          "tipo": "para",
+          "zona": "cabecera"
+        },
+        {
+          "k": "asunto",
+          "tipo": "asunto",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "p1",
+          "tipo": "p",
+          "senal": true
+        },
+        {
+          "k": "archivo",
+          "tipo": "archivo",
+          "senal": true
+        },
+        {
+          "k": "firma",
+          "tipo": "firma"
+        }
+      ]
+    },
+    {
+      "id": "asistencia-remota",
+      "canal": "chat",
+      "tipo": "fraude",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "a",
+      "bloques": [
+        {
+          "k": "aviso",
+          "tipo": "aviso",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "contacto",
+          "tipo": "contacto",
+          "zona": "cabecera"
+        },
+        {
+          "k": "m1",
+          "tipo": "msg",
+          "senal": true
+        },
+        {
+          "k": "m2",
+          "tipo": "msg",
+          "senal": true
+        },
+        {
+          "k": "m3",
+          "tipo": "msg",
+          "senal": true
+        }
+      ]
+    },
+    {
+      "id": "permiso-aplicacion",
+      "canal": "movil",
+      "tipo": "fraude",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "b",
+      "bloques": [
+        {
+          "k": "hora",
+          "tipo": "hora",
+          "zona": "estado"
+        },
+        {
+          "k": "contador",
+          "tipo": "contador",
+          "zona": "cabecera"
+        },
+        {
+          "k": "titulo",
+          "tipo": "p"
+        },
+        {
+          "k": "editor",
+          "tipo": "dato",
+          "senal": true
+        },
+        {
+          "k": "permisos",
+          "tipo": "dato",
+          "senal": true
+        },
+        {
+          "k": "origen",
+          "tipo": "dato",
+          "senal": true
+        },
+        {
+          "k": "botones",
+          "tipo": "botones"
+        }
+      ]
+    },
+    {
+      "id": "aviso-esperado",
+      "canal": "movil",
+      "tipo": "fiable",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "a",
+      "bloques": [
+        {
+          "k": "hora",
+          "tipo": "hora",
+          "zona": "estado"
+        },
+        {
+          "k": "contador",
+          "tipo": "contador",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "titulo",
+          "tipo": "p",
+          "senal": true
+        },
+        {
+          "k": "app",
+          "tipo": "dato",
+          "senal": true
+        },
+        {
+          "k": "lugar",
+          "tipo": "dato",
+          "senal": true
+        },
+        {
+          "k": "botones",
+          "tipo": "botones"
+        }
+      ]
+    }
+  ],
+  "textos": {
+    "es": {
+      "factura-comprimida": {
+        "titulo": "Una factura que no esperabas",
+        "contexto": "Trabajas en una empresa cuyo dominio de correo es tu-empresa.example. No llevas la contabilidad ni esperas ninguna factura. Llega este correo.",
+        "bloques": {
+          "de": {
+            "texto": "Administración",
+            "sub": "facturas@pagos-pendientes.example",
+            "nota": "No conoces a quien escribe y la dirección no es de tu empresa ni de un proveedor con el que trabajes."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Factura 8841 vencida: último aviso",
+            "nota": "Último aviso de algo de lo que nunca te habían hablado. La presión busca que abras el archivo sin pensar."
+          },
+          "p1": {
+            "texto": "Adjuntamos la factura pendiente. La contraseña para abrir el archivo es 2027.",
+            "nota": "Un archivo protegido con una contraseña que viaja en el mismo correo. Se hace así para que los filtros de seguridad no puedan mirar dentro."
+          },
+          "archivo": {
+            "texto": "Factura_8841.zip",
+            "sub": "Archivo comprimido (ZIP) con contraseña",
+            "nota": "Una factura normal llega como documento, no dentro de un archivo comprimido. Dentro puede venir un programa."
+          },
+          "firma": {
+            "texto": "Departamento de Administración"
+          }
+        },
+        "pregunta": "¿Qué haces con este correo?",
+        "opciones": {
+          "a": {
+            "texto": "Abro el archivo para ver de qué factura se trata.",
+            "porque": "Abrirlo es justo lo que se busca: lo que hay dentro puede no ser una factura."
+          },
+          "b": {
+            "texto": "Respondo al correo para preguntar de qué empresa son.",
+            "porque": "Te contestará quien lo ha enviado, y además confirmas que tu dirección está activa."
+          },
+          "c": {
+            "texto": "No lo abro y aviso al Departamento de IT.",
+            "porque": "No has pedido nada, no conoces al remitente y el archivo viene preparado para saltarse los filtros."
+          }
+        },
+        "pista": "Piensa si esperabas esa factura y por qué alguien enviaría la contraseña junto al archivo.",
+        "aprende": "Remitente desconocido, un último aviso de algo que no te suena y un archivo comprimido con la contraseña en el mismo mensaje. Si de verdad hubiera una factura pendiente, llegaría por el canal habitual y a quien lleva los pagos.",
+        "habito": "Si no esperabas un archivo, no lo abras: pregunta primero por otro canal."
+      },
+      "asistencia-remota": {
+        "titulo": "Un técnico quiere conectarse a tu equipo",
+        "contexto": "Estás trabajando con normalidad y se abre este chat en Teams. No has abierto ninguna incidencia.",
+        "bloques": {
+          "aviso": {
+            "texto": "Esta persona no pertenece a tu organización.",
+            "nota": "Teams te avisa de que quien escribe es de fuera. El soporte de tu empresa no escribe desde una cuenta externa."
+          },
+          "contacto": {
+            "texto": "Servicio Técnico"
+          },
+          "m1": {
+            "sub": "09:40",
+            "texto": "Hola, soy Daniel, del servicio técnico. Hemos visto que tu equipo va lento.",
+            "nota": "Te ofrecen ayuda para un problema que tú no has comunicado."
+          },
+          "m2": {
+            "sub": "09:41",
+            "texto": "Instala este programa de asistencia remota y dime el código que te aparece en pantalla.",
+            "nota": "La señal más clara. Con ese programa y ese código, quien está al otro lado maneja tu ordenador como si estuviera sentado delante."
+          },
+          "m3": {
+            "sub": "09:41",
+            "texto": "Tengo otra incidencia en cinco minutos, hazlo ahora.",
+            "nota": "Prisa para que no te dé tiempo a comprobar quién es."
+          }
+        },
+        "pregunta": "¿Qué respondes?",
+        "opciones": {
+          "a": {
+            "texto": "No instalo nada y aviso al Departamento de IT por el canal de siempre.",
+            "porque": "El soporte de verdad sabe quién eres y no necesita que instales nada porque te lo pida un desconocido."
+          },
+          "b": {
+            "texto": "Lo instalo, pero solo le dejo mirar la pantalla.",
+            "porque": "Una vez conectado, no controlas lo que hace. Mirar ya es demasiado: verá tu correo y tus documentos."
+          },
+          "c": {
+            "texto": "Le pido su nombre completo antes de seguir.",
+            "porque": "Un nombre se inventa en un segundo. Para comprobar quién es hace falta otro canal."
+          }
+        },
+        "pista": "Pregúntate quién ha empezado la conversación y qué podría hacer alguien conectado a tu equipo.",
+        "aprende": "Una cuenta externa, una avería que no has comunicado, un programa para controlar tu equipo y mucha prisa. La asistencia remota solo se acepta cuando la has pedido tú y por el canal oficial.",
+        "habito": "Nadie se conecta a tu equipo si no has pedido tú la ayuda por el canal de siempre."
+      },
+      "permiso-aplicacion": {
+        "titulo": "Una aplicación pide permiso para leer tu correo",
+        "contexto": "Has pulsado en el móvil un enlace de un correo para ver un documento. En lugar del documento, aparece esta pantalla.",
+        "bloques": {
+          "hora": {
+            "texto": "16:05"
+          },
+          "contador": {
+            "texto": "Solicitud de permisos"
+          },
+          "titulo": {
+            "texto": "Lector de Documentos Gratis quiere acceder a tu cuenta"
+          },
+          "editor": {
+            "sub": "Editor",
+            "texto": "Sin verificar",
+            "nota": "Nadie ha comprobado quién está detrás de esta aplicación."
+          },
+          "permisos": {
+            "sub": "Permisos que pide",
+            "texto": "Leer tu correo y tus archivos",
+            "nota": "Para enseñarte un documento no hace falta leer todo tu correo. Pide mucho más de lo que necesita."
+          },
+          "origen": {
+            "sub": "Cómo has llegado aquí",
+            "texto": "Desde un enlace de un correo",
+            "nota": "No la has buscado tú ni te la ha dado tu empresa: te ha traído un enlace."
+          },
+          "botones": {
+            "texto": "Aceptar|Cancelar"
+          }
+        },
+        "pregunta": "¿Qué haces?",
+        "opciones": {
+          "a": {
+            "texto": "Acepto: solo quiero ver el documento.",
+            "porque": "Al aceptar, la aplicación puede leer tu correo y tus archivos sin necesitar tu contraseña."
+          },
+          "b": {
+            "texto": "Cancelo y, si necesito esa aplicación, la pido al Departamento de IT.",
+            "porque": "No das acceso a nadie y, si la herramienta hace falta, llegará por la vía segura."
+          },
+          "c": {
+            "texto": "Acepto y luego le quito el permiso.",
+            "porque": "En esos minutos ya puede haber copiado lo que buscaba."
+          }
+        },
+        "pista": "Compara lo que quieres hacer con todo lo que la aplicación pide a cambio.",
+        "aprende": "Un editor sin verificar, permisos para leer todo tu correo y una pantalla a la que has llegado por un enlace. Aceptar permisos es como dar una llave: quien la tiene entra sin tu contraseña.",
+        "habito": "Antes de aceptar permisos, mira quién los pide y si de verdad los necesita."
+      },
+      "aviso-esperado": {
+        "titulo": "Un aviso de inicio de sesión que has provocado tú",
+        "contexto": "Estás en Madrid, en tu puesto. Acabas de escribir tu contraseña en el portátil para entrar en el correo y, al momento, el móvil muestra este aviso.",
+        "bloques": {
+          "hora": {
+            "texto": "09:02"
+          },
+          "contador": {
+            "texto": "Aplicación de verificación · 1 aviso",
+            "nota": "Un solo aviso, justo después de escribir tu contraseña. Es lo que esperabas."
+          },
+          "titulo": {
+            "texto": "¿Estás intentando iniciar sesión?",
+            "nota": "La respuesta es sí: lo acabas de hacer tú, hace unos segundos."
+          },
+          "app": {
+            "sub": "Aplicación",
+            "texto": "Outlook",
+            "nota": "Es la aplicación en la que estás entrando."
+          },
+          "lugar": {
+            "sub": "Ubicación aproximada",
+            "texto": "Madrid, España",
+            "nota": "Coincide con el lugar en el que estás."
+          },
+          "botones": {
+            "texto": "Aprobar|Denegar"
+          }
+        },
+        "pregunta": "¿Qué haces con el aviso?",
+        "opciones": {
+          "a": {
+            "texto": "Apruebo: lo he iniciado yo, y coinciden el momento, la aplicación y el lugar.",
+            "porque": "Has comprobado lo que importa y todo encaja. Así funciona la verificación en varios pasos cuando eres tú."
+          },
+          "b": {
+            "texto": "Deniego siempre, por seguridad.",
+            "porque": "Si deniegas tus propios accesos, no puedes trabajar. Lo útil es mirar si el aviso lo has provocado tú."
+          },
+          "c": {
+            "texto": "Lo ignoro y vuelvo a escribir la contraseña.",
+            "porque": "Solo consigues más avisos. Si lo has iniciado tú y los datos coinciden, puedes aprobar."
+          }
+        },
+        "pista": "Piensa en qué estabas haciendo justo antes de que sonara el móvil.",
+        "aprende": "Un único aviso, en el momento en que tú inicias sesión, con la aplicación y el lugar correctos. Reconocer lo fiable es tan importante como detectar el engaño: si algún dato no coincide o no has sido tú, deniega y avisa.",
+        "habito": "Aprueba solo los avisos que has provocado tú, y solo si la aplicación y el lugar coinciden."
+      }
+    },
+    "en": {
+      "factura-comprimida": {
+        "titulo": "An Invoice You Were Not Expecting",
+        "contexto": "You work at a company whose email domain is tu-empresa.example. You do not handle the accounts and you are not expecting any invoice. This email arrives.",
+        "bloques": {
+          "de": {
+            "texto": "Administration",
+            "sub": "facturas@pagos-pendientes.example",
+            "nota": "You do not know the sender, and the address belongs neither to your company nor to a supplier you work with."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Invoice 8841 overdue: final notice",
+            "nota": "A final notice about something nobody had ever mentioned to you. The pressure is there so that you open the file without thinking."
+          },
+          "p1": {
+            "texto": "Please find attached the outstanding invoice. The password to open the file is 2027.",
+            "nota": "A password-protected file with the password in the same email. It is done this way so that security filters cannot look inside."
+          },
+          "archivo": {
+            "texto": "Factura_8841.zip",
+            "sub": "Compressed file (ZIP) with a password",
+            "nota": "A normal invoice arrives as a document, not inside a compressed file. There may be a program inside."
+          },
+          "firma": {
+            "texto": "Administration Department"
+          }
+        },
+        "pregunta": "What do you do with this email?",
+        "opciones": {
+          "a": {
+            "texto": "I open the file to see which invoice it is.",
+            "porque": "Opening it is exactly the goal: what is inside may not be an invoice."
+          },
+          "b": {
+            "texto": "I reply to the email to ask which company they are.",
+            "porque": "The person who sent it will be the one who answers, and you also confirm that your address is active."
+          },
+          "c": {
+            "texto": "I do not open it and I tell the IT Department.",
+            "porque": "You asked for nothing, you do not know the sender and the file is prepared to get past the filters."
+          }
+        },
+        "pista": "Think about whether you were expecting that invoice and why anyone would send the password with the file.",
+        "aprende": "An unknown sender, a final notice about something unfamiliar and a compressed file with the password in the same message. If there really were an outstanding invoice, it would arrive through the usual channel and reach whoever handles payments.",
+        "habito": "If you were not expecting a file, do not open it: ask first through another channel."
+      },
+      "asistencia-remota": {
+        "titulo": "A Technician Wants to Connect to Your Computer",
+        "contexto": "You are working as usual and this chat opens in Teams. You have not reported any issue.",
+        "bloques": {
+          "aviso": {
+            "texto": "This person is not part of your organisation.",
+            "nota": "Teams is telling you that the person writing is external. Your company’s support team does not write from an external account."
+          },
+          "contacto": {
+            "texto": "Technical Service"
+          },
+          "m1": {
+            "sub": "09:40",
+            "texto": "Hi, this is Daniel from technical service. We have noticed your computer is running slowly.",
+            "nota": "You are offered help for a problem you have not reported."
+          },
+          "m2": {
+            "sub": "09:41",
+            "texto": "Install this remote assistance program and tell me the code that appears on your screen.",
+            "nota": "The clearest sign. With that program and that code, the person at the other end controls your computer as if they were sitting in front of it."
+          },
+          "m3": {
+            "sub": "09:41",
+            "texto": "I have another ticket in five minutes, do it now.",
+            "nota": "Hurry, so that you have no time to check who it is."
+          }
+        },
+        "pregunta": "What do you reply?",
+        "opciones": {
+          "a": {
+            "texto": "I install nothing and tell the IT Department through the usual channel.",
+            "porque": "Real support knows who you are and does not need you to install anything because a stranger asks."
+          },
+          "b": {
+            "texto": "I install it, but only let them look at the screen.",
+            "porque": "Once connected, you do not control what they do. Looking is already too much: they will see your email and your documents."
+          },
+          "c": {
+            "texto": "I ask for their full name before going on.",
+            "porque": "A name can be made up in a second. To check who someone is, you need another channel."
+          }
+        },
+        "pista": "Ask yourself who started the conversation and what someone connected to your computer could do.",
+        "aprende": "An external account, a fault you did not report, a program to control your computer and a lot of hurry. Remote assistance is only accepted when you asked for it yourself, through the official channel.",
+        "habito": "Nobody connects to your computer unless you asked for help through the usual channel."
+      },
+      "permiso-aplicacion": {
+        "titulo": "An App Asks for Permission to Read Your Email",
+        "contexto": "On your phone, you tapped a link in an email to view a document. Instead of the document, this screen appears.",
+        "bloques": {
+          "hora": {
+            "texto": "16:05"
+          },
+          "contador": {
+            "texto": "Permission request"
+          },
+          "titulo": {
+            "texto": "Free Document Reader wants to access your account"
+          },
+          "editor": {
+            "sub": "Publisher",
+            "texto": "Unverified",
+            "nota": "Nobody has checked who is behind this app."
+          },
+          "permisos": {
+            "sub": "Permissions requested",
+            "texto": "Read your email and your files",
+            "nota": "Showing you a document does not require reading all your email. It asks for far more than it needs."
+          },
+          "origen": {
+            "sub": "How you got here",
+            "texto": "From a link in an email",
+            "nota": "You did not look for it and your company did not give it to you: a link brought you here."
+          },
+          "botones": {
+            "texto": "Accept|Cancel"
+          }
+        },
+        "pregunta": "What do you do?",
+        "opciones": {
+          "a": {
+            "texto": "I accept: I only want to see the document.",
+            "porque": "By accepting, the app can read your email and your files without needing your password."
+          },
+          "b": {
+            "texto": "I cancel and, if I need that app, I ask the IT Department for it.",
+            "porque": "You give access to nobody and, if the tool is needed, it will arrive the safe way."
+          },
+          "c": {
+            "texto": "I accept and then remove the permission.",
+            "porque": "In those minutes it may already have copied what it was looking for."
+          }
+        },
+        "pista": "Compare what you want to do with everything the app asks for in return.",
+        "aprende": "An unverified publisher, permissions to read all your email and a screen you reached through a link. Accepting permissions is like handing over a key: whoever holds it gets in without your password.",
+        "habito": "Before accepting permissions, look at who is asking and whether they really need them."
+      },
+      "aviso-esperado": {
+        "titulo": "A Sign-In Prompt That You Triggered Yourself",
+        "contexto": "You are in Madrid, at your desk. You have just typed your password on your laptop to open your email and, straight away, your phone shows this prompt.",
+        "bloques": {
+          "hora": {
+            "texto": "09:02"
+          },
+          "contador": {
+            "texto": "Verification app · 1 prompt",
+            "nota": "A single prompt, right after typing your password. It is what you expected."
+          },
+          "titulo": {
+            "texto": "Are you trying to sign in?",
+            "nota": "The answer is yes: you did it yourself a few seconds ago."
+          },
+          "app": {
+            "sub": "App",
+            "texto": "Outlook",
+            "nota": "It is the app you are signing in to."
+          },
+          "lugar": {
+            "sub": "Approximate location",
+            "texto": "Madrid, Spain",
+            "nota": "It matches the place where you are."
+          },
+          "botones": {
+            "texto": "Approve|Deny"
+          }
+        },
+        "pregunta": "What do you do with the prompt?",
+        "opciones": {
+          "a": {
+            "texto": "I approve: I started it, and the moment, the app and the place all match.",
+            "porque": "You checked what matters and everything fits. This is how multi-step verification works when it is you."
+          },
+          "b": {
+            "texto": "I always deny, to be safe.",
+            "porque": "If you deny your own sign-ins, you cannot work. What helps is checking whether you triggered the prompt."
+          },
+          "c": {
+            "texto": "I ignore it and type the password again.",
+            "porque": "You only get more prompts. If you started it and the details match, you can approve."
+          }
+        },
+        "pista": "Think about what you were doing just before your phone buzzed.",
+        "aprende": "A single prompt, at the moment you sign in, with the right app and place. Recognising what is trustworthy matters as much as spotting a trick: if any detail does not match or it was not you, deny and report it.",
+        "habito": "Approve only the prompts you triggered yourself, and only if the app and the place match."
+      }
+    },
+    "fr": {
+      "factura-comprimida": {
+        "titulo": "Une facture que vous n’attendiez pas",
+        "contexto": "Vous travaillez dans une entreprise dont le domaine de messagerie est tu-empresa.example. Vous ne gérez pas la comptabilité et vous n’attendez aucune facture. Ce message arrive.",
+        "bloques": {
+          "de": {
+            "texto": "Administration",
+            "sub": "facturas@pagos-pendientes.example",
+            "nota": "Vous ne connaissez pas l’expéditeur et l’adresse n’est ni celle de votre entreprise ni celle d’un fournisseur avec qui vous travaillez."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Facture 8841 échue : dernier rappel",
+            "nota": "Un dernier rappel pour quelque chose dont personne ne vous avait parlé. La pression vise à vous faire ouvrir le fichier sans réfléchir."
+          },
+          "p1": {
+            "texto": "Veuillez trouver ci-joint la facture en attente. Le mot de passe pour ouvrir le fichier est 2027.",
+            "nota": "Un fichier protégé par un mot de passe qui voyage dans le même message. On procède ainsi pour que les filtres de sécurité ne puissent pas regarder à l’intérieur."
+          },
+          "archivo": {
+            "texto": "Factura_8841.zip",
+            "sub": "Fichier compressé (ZIP) avec mot de passe",
+            "nota": "Une facture normale arrive sous forme de document, pas dans un fichier compressé. Il peut contenir un programme."
+          },
+          "firma": {
+            "texto": "Service Administration"
+          }
+        },
+        "pregunta": "Que faites-vous de ce message ?",
+        "opciones": {
+          "a": {
+            "texto": "J’ouvre le fichier pour voir de quelle facture il s’agit.",
+            "porque": "L’ouvrir est exactement le but recherché : ce qu’il contient n’est peut-être pas une facture."
+          },
+          "b": {
+            "texto": "Je réponds au message pour demander de quelle entreprise il s’agit.",
+            "porque": "C’est l’expéditeur qui vous répondra, et vous confirmez en plus que votre adresse est active."
+          },
+          "c": {
+            "texto": "Je ne l’ouvre pas et je préviens le service informatique.",
+            "porque": "Vous n’avez rien demandé, vous ne connaissez pas l’expéditeur et le fichier est préparé pour contourner les filtres."
+          }
+        },
+        "pista": "Demandez-vous si vous attendiez cette facture et pourquoi quelqu’un enverrait le mot de passe avec le fichier.",
+        "aprende": "Un expéditeur inconnu, un dernier rappel pour quelque chose qui ne vous dit rien et un fichier compressé avec le mot de passe dans le même message. S’il y avait vraiment une facture en attente, elle arriverait par le canal habituel, à la personne chargée des paiements.",
+        "habito": "Si vous n’attendiez pas un fichier, ne l’ouvrez pas : demandez d’abord par un autre canal."
+      },
+      "asistencia-remota": {
+        "titulo": "Un technicien veut se connecter à votre poste",
+        "contexto": "Vous travaillez normalement et cette conversation s’ouvre dans Teams. Vous n’avez signalé aucun incident.",
+        "bloques": {
+          "aviso": {
+            "texto": "Cette personne ne fait pas partie de votre organisation.",
+            "nota": "Teams vous signale que la personne qui écrit est externe. Le support de votre entreprise n’écrit pas depuis un compte externe."
+          },
+          "contacto": {
+            "texto": "Service technique"
+          },
+          "m1": {
+            "sub": "09:40",
+            "texto": "Bonjour, je suis Daniel, du service technique. Nous avons remarqué que votre poste est lent.",
+            "nota": "On vous propose de l’aide pour un problème que vous n’avez pas signalé."
+          },
+          "m2": {
+            "sub": "09:41",
+            "texto": "Installez ce programme d’assistance à distance et donnez-moi le code qui s’affiche à l’écran.",
+            "nota": "Le signal le plus clair. Avec ce programme et ce code, la personne à l’autre bout pilote votre ordinateur comme si elle était assise devant."
+          },
+          "m3": {
+            "sub": "09:41",
+            "texto": "J’ai un autre incident dans cinq minutes, faites-le maintenant.",
+            "nota": "De l’urgence, pour que vous n’ayez pas le temps de vérifier qui c’est."
+          }
+        },
+        "pregunta": "Que répondez-vous ?",
+        "opciones": {
+          "a": {
+            "texto": "Je n’installe rien et je préviens le service informatique par le canal habituel.",
+            "porque": "Le vrai support sait qui vous êtes et n’a pas besoin que vous installiez quoi que ce soit à la demande d’un inconnu."
+          },
+          "b": {
+            "texto": "Je l’installe, mais je le laisse seulement regarder l’écran.",
+            "porque": "Une fois connecté, vous ne contrôlez plus ce qu’il fait. Regarder, c’est déjà trop : il verra vos messages et vos documents."
+          },
+          "c": {
+            "texto": "Je lui demande son nom complet avant de continuer.",
+            "porque": "Un nom s’invente en une seconde. Pour vérifier une identité, il faut un autre canal."
+          }
+        },
+        "pista": "Demandez-vous qui a commencé la conversation et ce que pourrait faire quelqu’un connecté à votre poste.",
+        "aprende": "Un compte externe, une panne que vous n’avez pas signalée, un programme pour piloter votre poste et beaucoup d’urgence. L’assistance à distance ne s’accepte que si vous l’avez demandée vous-même, par le canal officiel.",
+        "habito": "Personne ne se connecte à votre poste si vous n’avez pas demandé l’aide par le canal habituel."
+      },
+      "permiso-aplicacion": {
+        "titulo": "Une application demande l’autorisation de lire vos messages",
+        "contexto": "Sur votre téléphone, vous avez touché un lien dans un message pour voir un document. À la place du document, cet écran apparaît.",
+        "bloques": {
+          "hora": {
+            "texto": "16:05"
+          },
+          "contador": {
+            "texto": "Demande d’autorisations"
+          },
+          "titulo": {
+            "texto": "Lecteur de documents gratuit souhaite accéder à votre compte"
+          },
+          "editor": {
+            "sub": "Éditeur",
+            "texto": "Non vérifié",
+            "nota": "Personne n’a vérifié qui se trouve derrière cette application."
+          },
+          "permisos": {
+            "sub": "Autorisations demandées",
+            "texto": "Lire vos messages et vos fichiers",
+            "nota": "Pour vous montrer un document, il n’est pas nécessaire de lire toute votre messagerie. Elle demande bien plus que ce dont elle a besoin."
+          },
+          "origen": {
+            "sub": "Comment vous êtes arrivé ici",
+            "texto": "Depuis un lien dans un message",
+            "nota": "Vous ne l’avez pas cherchée et votre entreprise ne vous l’a pas fournie : c’est un lien qui vous a amené ici."
+          },
+          "botones": {
+            "texto": "Accepter|Annuler"
+          }
+        },
+        "pregunta": "Que faites-vous ?",
+        "opciones": {
+          "a": {
+            "texto": "J’accepte : je veux seulement voir le document.",
+            "porque": "En acceptant, l’application peut lire vos messages et vos fichiers sans avoir besoin de votre mot de passe."
+          },
+          "b": {
+            "texto": "J’annule et, si j’ai besoin de cette application, je la demande au service informatique.",
+            "porque": "Vous ne donnez accès à personne et, si l’outil est nécessaire, il arrivera par la voie sûre."
+          },
+          "c": {
+            "texto": "J’accepte, puis je retire l’autorisation.",
+            "porque": "Pendant ces quelques minutes, elle a déjà pu copier ce qu’elle cherchait."
+          }
+        },
+        "pista": "Comparez ce que vous voulez faire avec tout ce que l’application demande en échange.",
+        "aprende": "Un éditeur non vérifié, des autorisations pour lire toute votre messagerie et un écran atteint par un lien. Accepter des autorisations, c’est comme donner une clé : celui qui la détient entre sans votre mot de passe.",
+        "habito": "Avant d’accepter des autorisations, regardez qui les demande et s’il en a vraiment besoin."
+      },
+      "aviso-esperado": {
+        "titulo": "Une demande de connexion que vous avez déclenchée vous-même",
+        "contexto": "Vous êtes à Madrid, à votre poste. Vous venez de saisir votre mot de passe sur l’ordinateur portable pour ouvrir votre messagerie et, aussitôt, le téléphone affiche cette demande.",
+        "bloques": {
+          "hora": {
+            "texto": "09:02"
+          },
+          "contador": {
+            "texto": "Application de vérification · 1 demande",
+            "nota": "Une seule demande, juste après avoir saisi votre mot de passe. C’est ce que vous attendiez."
+          },
+          "titulo": {
+            "texto": "Essayez-vous de vous connecter ?",
+            "nota": "La réponse est oui : vous venez de le faire, il y a quelques secondes."
+          },
+          "app": {
+            "sub": "Application",
+            "texto": "Outlook",
+            "nota": "C’est l’application à laquelle vous vous connectez."
+          },
+          "lugar": {
+            "sub": "Emplacement approximatif",
+            "texto": "Madrid, Espagne",
+            "nota": "Il correspond à l’endroit où vous vous trouvez."
+          },
+          "botones": {
+            "texto": "Approuver|Refuser"
+          }
+        },
+        "pregunta": "Que faites-vous de cette demande ?",
+        "opciones": {
+          "a": {
+            "texto": "J’approuve : c’est moi qui l’ai lancée, et le moment, l’application et le lieu correspondent.",
+            "porque": "Vous avez vérifié l’essentiel et tout concorde. C’est ainsi que fonctionne la vérification en plusieurs étapes quand c’est bien vous."
+          },
+          "b": {
+            "texto": "Je refuse toujours, par sécurité.",
+            "porque": "Si vous refusez vos propres connexions, vous ne pouvez plus travailler. L’utile est de vérifier si la demande vient de vous."
+          },
+          "c": {
+            "texto": "Je l’ignore et je saisis de nouveau le mot de passe.",
+            "porque": "Vous n’obtiendrez que d’autres demandes. Si c’est vous et que les informations correspondent, vous pouvez approuver."
+          }
+        },
+        "pista": "Pensez à ce que vous faisiez juste avant que le téléphone ne vibre.",
+        "aprende": "Une seule demande, au moment où vous vous connectez, avec la bonne application et le bon lieu. Reconnaître ce qui est fiable compte autant que repérer le piège : si une information ne correspond pas ou si ce n’était pas vous, refusez et prévenez.",
+        "habito": "N’approuvez que les demandes que vous avez déclenchées, et seulement si l’application et le lieu correspondent."
+      }
+    }
+  }
+}

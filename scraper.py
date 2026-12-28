@@ -20,6 +20,26 @@ SOURCES = [
         "url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed",
         "category": "seguridad",
         "priority": 1,
+        "enfoque": "alerta",
+        "max": 3,      # avisos técnicos: bastan unos pocos para elegir la alerta
+    },
+    # Guías prácticas de INCIBE (enfoque editorial de dic-2026: la base de la
+    # edición es contenido útil). Direcciones comprobadas el 28-dic-2026.
+    {
+        "name": "INCIBE · blog de ciudadanía",
+        "url": "https://www.incibe.es/ciudadania/blog/feed",
+        "category": "guia",
+        "priority": 1,
+        "enfoque": "util",
+        "dias": 150,   # una guía no caduca al mes: se mira más atrás
+    },
+    {
+        "name": "INCIBE · blog de empresas",
+        "url": "https://www.incibe.es/empresas/blog/feed",
+        "category": "guia",
+        "priority": 1,
+        "enfoque": "util",
+        "dias": 150,
     },
     # CCN-CERT: DESACTIVADA en diciembre de 2026. Toda la web ccn-cert.cni.es
     # responde HTTP 403 a los robots (control antibots con reto de JavaScript) y
@@ -68,6 +88,23 @@ SOURCES = [
         "url": "https://e00-elmundo.uecdn.es/rss/tecnologia.xml",
         "category": "tecnologia",
         "priority": 2,
+    },
+    # IA y herramientas del día a día (comprobadas el 28-dic-2026). LOGNEXT
+    # trabaja con Microsoft 365: de ahí el blog de Microsoft y no el de otros
+    # proveedores. Europol se probó y se descartó: su feed no trae fechas.
+    {
+        "name": "Xataka · inteligencia artificial",
+        "url": "https://www.xataka.com/tag/inteligencia-artificial/rss2.xml",
+        "category": "ia",
+        "priority": 2,
+    },
+    {
+        "name": "Microsoft 365 Blog",
+        "url": "https://www.microsoft.com/en-us/microsoft-365/blog/feed/",
+        "category": "ia",
+        "priority": 2,
+        "enfoque": "util",
+        "dias": 90,
     },
 ]
 
@@ -155,8 +192,8 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
     Filtra por fecha (últimos DAYS_LOOKBACK días).
     Devuelve lista ordenada por prioridad y fecha descendente.
     """
-    cutoff = datetime.now() - timedelta(days=DAYS_LOOKBACK)
     articles = []
+    vistas = set()   # un mismo artículo puede salir en dos feeds (Xataka y su etiqueta de IA)
     FUENTES_SIN_ARTICULOS.clear()
 
     for source in SOURCES:
@@ -164,10 +201,16 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
         try:
             feed = feedparser.parse(con_limite(FEED_MAX_SECONDS, _descargar_feed, source["url"]))
             count = 0
+            # Cada fuente puede fijar su ventana («dias») y su tope («max»).
+            dias = source.get("dias", DAYS_LOOKBACK)
+            cutoff = datetime.now() - timedelta(days=dias)
+            tope = min(max_per_source, source.get("max", max_per_source))
 
             for entry in feed.entries:
-                if count >= max_per_source:
+                if count >= tope:
                     break
+                if entry.get("link", "") in vistas:
+                    continue
 
                 pub_date = None
                 if hasattr(entry, "published_parsed") and entry.published_parsed:
@@ -191,16 +234,18 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
                     "source": source["name"],
                     "category": source["category"],
                     "priority": source["priority"],
+                    "enfoque": source.get("enfoque", "actualidad"),
                     "title": entry.get("title", "Sin título"),
                     "url": entry.get("link", ""),
                     "summary": summary,
                     "date": pub_date.strftime("%d/%m/%Y") if pub_date else "Fecha desconocida",
                     "date_raw": pub_date,
                 })
+                vistas.add(entry.get("link", ""))
                 count += 1
 
             if count == 0:
-                motivo = (f"sin artículos de los últimos {DAYS_LOOKBACK} días "
+                motivo = (f"sin artículos de los últimos {dias} días "
                           f"({len(feed.entries)} entradas en el feed)")
                 print(f"  ⚠️  {source['name']}: {motivo}")
                 FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
@@ -223,7 +268,28 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
     )
 
     print(f"\n  ✅ Total artículos recopilados: {len(articles)}")
-    return filter_articles(articles)
+    return repartir_por_fuente(filter_articles(articles))
+
+
+def repartir_por_fuente(articles: list) -> list:
+    """Intercala las fuentes por turnos: el 1.º de cada una, luego el 2.º…
+
+    Antes la lista iba ordenada por prioridad y el generador solo lee los
+    primeros artículos: con cuatro fuentes de seguridad en prioridad 1, casi todo
+    lo que veía eran incidentes y los medios generalistas y las guías quedaban
+    fuera. Con este reparto, cualquier corte de la lista conserva todas las
+    fuentes. Dentro de cada fuente se mantiene el orden (más reciente primero).
+    """
+    por_fuente: Dict[str, list] = {}
+    for a in articles:
+        por_fuente.setdefault(a["source"], []).append(a)
+    colas = list(por_fuente.values())
+    repartidos = []
+    while any(colas):
+        for cola in colas:
+            if cola:
+                repartidos.append(cola.pop(0))
+    return repartidos
 
 
 def filter_articles(articles: list) -> list:
@@ -264,7 +330,7 @@ def validate_freshness(articles: List[Dict]) -> Dict:
     """
     cutoff_fresh = datetime.now() - timedelta(days=7)
     fresh = [a for a in articles if a["date_raw"] and a["date_raw"] > cutoff_fresh]
-    security = [a for a in articles if a["category"] == "seguridad"]
+    security = [a for a in articles if a["category"] in ("seguridad", "guia")]
 
     warnings = []
     if len(fresh) < 5:

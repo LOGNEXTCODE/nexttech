@@ -4,8 +4,13 @@ Lee un index.html ya instrumentado con data-i18n/data-i18n-html,
 extrae los textos en español, llama a Claude una vez por idioma (EN, FR)
 e inyecta las traducciones en el objeto I18N del mismo HTML.
 
+Con --reto traduce los textos del reto interactivo (retos/NN.json): añade
+textos.en y textos.fr a partir de textos.es, valida cada idioma con reto.py y,
+si uno no pasa, lo deja fuera (el motor muestra entonces el español).
+
 Uso:
     python translator.py [ruta/al/index.html]   # default: 01/index.html
+    python translator.py --reto retos/09.json
 """
 
 import json
@@ -54,7 +59,9 @@ Rules:
 - Use professional yet approachable tone appropriate for internal corporate IT communication.
 - The audience is the whole company, not IT specialists. Keep every explanation of an acronym or technical term that the Spanish text gives (e.g. "EDR (protección avanzada…)" → "EDR (advanced protection…)"); never drop it.
 - Address the reader in the singular in English ("you", "your device"). In French, always use "vous".
-- Typography: curly apostrophes and quotes (’ “ ” in English; ’ and « » in French), never straight ' or ". In French, put a narrow no-break space (U+202F) before : ; ? ! and inside « ».
+- Typography: curly apostrophes (’), never straight ' or ". In French, put a narrow no-break space (U+202F) before : ; ? !
+- Never use angle quotes (« ») in any language, French included, and do not add quotation marks the Spanish text does not have. If the Spanish text has curly quotes (“ ”), keep curly quotes.
+- If a value contains the | character, it separates two button labels: translate each side and keep the | with no spaces around it.
 - Values whose key ends in "-title" are headlines: in English use Title Case; in French use sentence case.
 - Do not use em dashes (—) or en dashes (–); use commas, colons or parentheses instead.
 - Return ONLY valid JSON — no markdown, no code fences, no explanation.
@@ -92,9 +99,12 @@ def _tipografia(value: str, lang: str) -> str:
         if i % 2 == 1:          # etiqueta HTML: no se toca
             continue
         parte = re.sub(r"(?<=\w)'(?=\w)", "’", parte)          # apóstrofo recto entre letras
+        # Sin comillas angulares en ningún idioma (regla de dic-2026): si el
+        # modelo las pone, pasan a comillas curvas.
+        parte = re.sub(r"«[\s\u00a0\u202f]*", "“", parte)
+        parte = re.sub(r"[\s\u00a0\u202f]*»", "”", parte)
         if lang == "fr":
-            parte = re.sub(r"[  ]([:;?!»])", _NNBSP + r"\1", parte)
-            parte = re.sub(r"«[  ]", "«" + _NNBSP, parte)
+            parte = re.sub(r"[\u00a0 ]([:;?!])", _NNBSP + r"\1", parte)
         partes[i] = parte
     return "".join(partes)
 
@@ -127,9 +137,77 @@ def inject_i18n(html: str, translations: dict) -> str:
     return html[:start] + replacement + html[end:]
 
 
+# ─── RETO INTERACTIVO ──────────────────────────────────────────────────────────
+
+def _aplanar(obj, ruta=""):
+    """{'a': {'titulo': 'x'}} → {'a.titulo-title': 'x'}: una clave por texto."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from _aplanar(v, f"{ruta}.{k}" if ruta else k)
+    elif isinstance(obj, str):
+        # Los títulos llevan el sufijo -title para que el prompt los trate como titulares.
+        yield (ruta + "-title" if ruta.endswith(".titulo") else ruta), obj
+
+
+def _desaplanar(plano: dict) -> dict:
+    arbol: dict = {}
+    for clave, valor in plano.items():
+        partes = (clave[:-6] if clave.endswith(".titulo-title") else clave).split(".")
+        nodo = arbol
+        for p in partes[:-1]:
+            nodo = nodo.setdefault(p, {})
+        nodo[partes[-1]] = valor
+    return arbol
+
+
+def traducir_reto(ruta: Path, client=None) -> list:
+    """Añade textos.en y textos.fr a un reto. Devuelve los idiomas que han quedado."""
+    import reto as reto_mod
+
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    plano = dict(_aplanar(datos["textos"]["es"]))
+    # Lo que no se traduce (direcciones, horas, nombres de archivo) se devuelve tal cual.
+    fijos = {k: v for k, v in plano.items()
+             if "@" in v or re.fullmatch(r"\d{1,2}:\d{2}", v) or re.fullmatch(r"[\w-]+\.[a-z]{2,5}", v)}
+    a_traducir = {k: v for k, v in plano.items() if k not in fijos}
+    if client is None:
+        client = anthropic.Anthropic(timeout=240, max_retries=1)
+    for lang in ("en", "fr"):
+        if lang in datos["textos"]:
+            print(f"  {lang}: ya estaba traducido, no se toca.")
+            continue
+        try:
+            traducido = translate(client, a_traducir, lang)
+        except Exception as e:  # noqa: BLE001: sin traducción, el motor muestra el español
+            print(f"::warning::Reto: no se pudo traducir a {lang} ({type(e).__name__}).")
+            continue
+        if set(traducido) != set(a_traducir):
+            print(f"::warning::Reto: la traducción a {lang} no trae las mismas claves; se descarta.")
+            continue
+        datos["textos"][lang] = _desaplanar({**traducido, **fijos})
+        errores = reto_mod.validar(datos, (lang,))
+        if errores:
+            print(f"::warning::Reto: la traducción a {lang} no pasa la validación y se descarta:")
+            for x in errores[:6]:
+                print(f"     • {x}")
+            del datos["textos"][lang]
+    ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    idiomas = sorted(datos["textos"])
+    print(f"Reto guardado: {ruta} (idiomas: {', '.join(idiomas)})")
+    return idiomas
+
+
 # ─── MAIN ──────────────────────────────────────────────────────────────────────
 
 def main() -> None:
+    if len(sys.argv) > 2 and sys.argv[1] == "--reto":
+        ruta_reto = Path(sys.argv[2])
+        if not ruta_reto.exists():
+            print(f"No hay reto que traducir: {ruta_reto} no existe.")
+            return
+        traducir_reto(ruta_reto)
+        return
+
     html_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("01/index.html")
 
     if not html_path.exists():

@@ -53,9 +53,16 @@ nexttech/
 ├── avisar.py                        # Aviso breve por correo (Graph API) — lo usan portada.yml si no puede conmutar y monthly.yml si la generación falla
 ├── main.py                          # Orquestador principal
 ├── pubdate.py                       # Calendario: primer miércoles, generación −14 días y número de edición; lee PUBLICATION_DATE + meses en español
-├── scraper.py                       # RSS feeds de fuentes oficiales
-├── generator.py                     # Claude API + diseño HTML oficial
+├── scraper.py                       # RSS feeds de fuentes oficiales; cada fuente lleva su enfoque (util, actualidad, alerta)
+├── generator.py                     # Claude API + diseño HTML oficial + enfoque editorial (avisos_enfoque)
+├── verificador.py                   # Lee el artículo completo de IA al día, Esto pasó y Amenaza y avisa de lo que el texto dice y la fuente no
+├── reto.py                          # Reto interactivo Pon a prueba tu ojo: genera, valida y guarda retos/NN.json; banco de reserva e histórico
+├── retos/                           # NN.json (datos de cada edición), historico.json (lo ya publicado), banco/ (retos de reserva revisados a mano)
+├── assets/reto/v1/                  # Motor del reto (reto.js + reto.css). Fijo: las ediciones solo aportan datos
+├── translator.py                    # EN y FR de la edición y, con --reto, de retos/NN.json
 ├── mailer.py                        # Microsoft Graph API (M365) — envío de borrador de edición
+├── reenviar_borrador.py             # Reenvía el borrador de una edición ya generada (reenviar-borrador.yml); no regenera
+├── tests/                           # python -m unittest discover -s tests (sin red ni Claude)
 ├── requirements.txt
 └── README.md
 ```
@@ -218,15 +225,15 @@ El HTML generado debe replicar EXACTAMENTE el diseño oficial:
 |Sección              |Tipo    |Descripción                                |
 |---------------------|--------|-------------------------------------------|
 |🛡️ **NextStep · Mejora continua**|Manual (IT)|Lo que ha mejorado IT; SIEMPRE la primera, full width; sin texto, no se muestra (`nextstep/NN.json`)|
-|🗞️ **Esto Pasó**      |Dinámico|Noticia más impactante del mes — full width|
-|😱 **El Caso del Mes**|Dinámico|Incidente real contado como historia breve (sin códigos de serie)|
+|🗞️ **Esto Pasó**      |Dinámico|La noticia del mes, útil o positiva (nunca una alerta) — full width|
+|⚠️ **Amenaza del mes**|Dinámico|La ÚNICA alerta de la edición: qué ha pasado y qué hacer, con cierre opcional de IT|
 |💡 **El Consejo**     |Dinámico|Un consejo práctico aplicable hoy          |
 |🎯 **El Reto**        |Dinámico|Acción concreta con barra de progreso      |
 |🔒 **Privacidad al día**|Dinámico|Buena práctica de protección de datos (ISO 27701), tras el Reto, full width|
 |📡 **En el Radar**    |Dinámico|4 titulares de fuentes oficiales           |
-|🤖 **IA al Día**      |Dinámico|Tendencias IA del mes — full width         |
-|🎯 **Test Phishing**  |Estático|Prueba interactiva con feedback            |
-|🔗 **Agujero**        |Dinámico|Artículo, vídeo y quiz de interés          |
+|🤖 **IA al Día**      |Dinámico|Un uso práctico, avance o herramienta de IA — full width|
+|🎯 **Pon a prueba tu ojo**|Dinámico|Reto interactivo por situaciones (`retos/NN.json`), full width|
+|🔗 **Agujero**        |Dinámico|Tres guías prácticas de la lista de artículos|
 
 -----
 
@@ -355,6 +362,9 @@ KPIs objetivo:
 
 - **INCIBE** — avisos de INCIBE-CERT (`incibe.es/incibe-cert/alerta-temprana/avisos/feed`;
   el feed general `incibe.es/feed` dejó de existir)
+- **INCIBE · blog de ciudadanía** e **INCIBE · blog de empresas** — guías y buenas
+  prácticas (`incibe.es/ciudadania/blog/feed`, `incibe.es/empresas/blog/feed`). Se
+  miran 150 días atrás: una guía no caduca al mes. De aquí salen los tres recursos.
 - **CCN-CERT** — ccn-cert.cni.es. **Desactivada desde dic-2026**: toda la web
   responde 403 a los robots (control antibots). Está comentada en `scraper.py`
   con el motivo; no se intenta saltar ese control.
@@ -368,9 +378,67 @@ KPIs objetivo:
 ### 🇪🇸 Medios en español
 
 - **El País Tecnología**, **Xataka**, **El Mundo Tecnología**
+- **Xataka · inteligencia artificial** — `xataka.com/tag/inteligencia-artificial/rss2.xml`
+
+### 🧰 Herramientas del puesto
+
+- **Microsoft 365 Blog** — novedades de las herramientas que usa la plantilla (90 días)
+
+Cada fuente declara su `enfoque` (`util`, `actualidad` o `alerta`), que el prompt
+enseña al modelo junto a cada artículo. Los avisos técnicos de INCIBE-CERT se limitan
+a 3 por edición y los artículos se intercalan por fuente (`repartir_por_fuente`) para
+que ninguna acapare los 56 que ve el modelo.
 
 Si una fuente no da ningún artículo (dirección cambiada, bloqueo, sin novedades), el
 log lo dice y el correo de revisión lo incluye en «Avisos para la revisión».
+
+-----
+
+## Enfoque editorial (decisión de Dirección, dic-2026)
+
+NextTech trata la seguridad como un **hábito**, no como un motivo de miedo.
+
+- Al menos **dos tercios** de las piezas con fuente (IA al día, Esto pasó, Amenaza y
+  los 4 del radar) son útiles o positivas.
+- **Una sola alerta por edición**, siempre en Amenaza del mes, solo si afecta a quien
+  lee y siempre con qué hacer. El cierre propio de IT (`cierre_it`, clave i18n
+  `caso-cierre`) va en párrafo aparte, empieza por «Nuestro consejo:» y nunca se
+  atribuye a la fuente.
+- Sin titulares alarmistas ni cifras puestas para asustar.
+- IA al día: usos prácticos, avances y herramientas. Entorno Microsoft 365: no se
+  proponen consejos que giren en torno a herramientas de otros entornos.
+- Regulación, solo si cambia algo para quien lee.
+- Siempre hay hueco para una buena noticia de seguridad (operaciones policiales,
+  mejoras de producto, fallos corregidos).
+- El reto interactivo se mantiene en todas las ediciones.
+
+Cómo se aplica: el modelo marca cada pieza con `tono` (`util`, `positivo`, `alerta`).
+`verify_content()` regenera si hay una alerta fuera de Amenaza o una URL que no está
+en la lista de artículos; `avisos_enfoque()` añade avisos al correo de revisión (más de
+una alerta, menos de dos tercios, titular alarmista, alerta sin qué hacer). Los avisos
+no bloquean: decide quien revisa.
+
+-----
+
+## Reto interactivo · Pon a prueba tu ojo
+
+- **Motor fijo** en `assets/reto/v1/`; cada edición aporta solo datos en
+  `retos/NN.json`. La plantilla lleva el contenedor `#reto-ojo` con `data-src`.
+- `reto.py` (lo llama `main.py`): pide a Claude de 3 a 5 situaciones nuevas, las
+  valida y, si en dos intentos no salen bien, usa un reto de `retos/banco/`. Si el
+  banco está agotado, avisa en el correo y la tarjeta queda sin juego. Nunca aborta
+  la generación ni pisa un `retos/NN.json` que ya exista.
+- **Validación** (`python reto.py validar retos/NN.json`): esquema que el motor sabe
+  pintar, al menos una situación fiable y dos de fraude, la fiable nunca en chat (el
+  motor siempre marca el contacto como externo), señales con explicación y reglas de
+  estilo. **Ninguna dirección real**: sin URL, y correos y dominios solo si terminan
+  en `.example` (dominio reservado que no existe).
+- `retos/historico.json` guarda lo publicado para no repetir. Al usar un reto del
+  banco hay que reponer otro nuevo, revisado a mano.
+- Las situaciones generadas por IA se revisan en la web antes de aprobar: el correo
+  de borrador lo recuerda.
+- Traducción: `python translator.py --reto retos/NN.json`. Si EN o FR no pasan la
+  validación, se descartan y el motor muestra el español.
 
 -----
 
@@ -385,10 +453,10 @@ Para superar a la competencia:
 
 - Brevedad + densidad: mucha info útil en poco espacio
 - Voz editorial propia de LOGNEXT (no solo agregar noticias)
-- Datos y cifras siempre que sea posible
+- Datos y cifras cuando ayudan a entender, nunca para asustar
 - Sección fija reconocible cada edición (ancla de marca)
-- Titular tipo hook: número, pregunta o dato impactante
-- Subject line del email: máx 45 caracteres, genera urgencia o curiosidad
+- Titular que despierte interés sin alarmar (ver «Enfoque editorial»)
+- Subject line del email: máx 45 caracteres, genera curiosidad, no urgencia
 - Preview text optimizado (primeros 90 caracteres del body)
 
 -----
@@ -428,7 +496,7 @@ Cuando se pida generar o revisar una edición:
 1. Clasificar por impacto para el sector IT español y ENS
 1. Añadir fuente + fecha a cada ítem — URLs reales verificadas
 1. Generar HTML usando el diseño oficial de NextTech (generator.py)
-1. Incluir TODAS las secciones: esto_paso, caso_real, consejo, reto, privacidad, radar (x4), ia_dia, test_phishing, enlaces (x3)
+1. Incluir TODAS las secciones: esto_paso, caso_real, consejo, reto, privacidad, radar (x4), ia_dia, enlaces (x3) y el reto interactivo (`retos/NN.json`)
 1. Proponer subject line + preview text para el envío desde Outlook
 1. Sugerir fragmento para LinkedIn post de la edición
 
@@ -620,10 +688,11 @@ para el contexto ENS y el sector IT español.
 ### 2. Criterios de éxito verificables
 Cada edición pasa por `verify_content()` antes del envío. Si falla, regenera:
 - Subject line ≤ 45 caracteres
-- `esto_paso.texto` con al menos 1 dato numérico o porcentaje
 - URLs válidas (`http…`) en `esto_paso`, `caso_real`, `ia_dia`
+- Todas las URL salen de la lista de artículos recopilados (ninguna inventada)
 - `radar`: exactamente 4 ítems de fuentes distintas
-- `enlaces`: exactamente 3 (artículo + vídeo + quiz)
+- `enlaces`: exactamente 3 guías
+- Ninguna pieza marcada como `alerta` fuera de `caso_real`
 - `consejo.texto`: máx 3 frases
 - `reto.texto`: máx 2 frases
 
@@ -639,6 +708,14 @@ revisión»):
 - «Vosotros», «vuestro», «os», «habéis»… en el texto generado o en NextStep.
 - «Este mes» / «esta semana» más de una vez.
 - Rayas (— –) en la bienvenida (`intro`).
+- Enfoque editorial (`avisos_enfoque`): más de una alerta, menos de dos tercios de
+  piezas útiles o positivas, titular alarmista, alerta sin qué hacer, comillas
+  angulares, bienvenida que menciona el primer miércoles.
+- Fidelidad (`verificador.py`): afirmaciones de IA al día, Esto pasó o Amenaza que el
+  artículo completo no respalda. Si un artículo no se puede leer (El País y Europol
+  bloquean la lectura automática), el aviso dice que esa pieza queda SIN verificar y
+  hay que leerla a mano.
+- Reto interactivo: generado por IA (revisarlo en la web), tomado del banco o ausente.
 - NextStep sin texto (`nextstep/NN.json` ausente): la sección no se muestra.
 
 ### 3. Sin relleno — una idea por sección
@@ -650,7 +727,8 @@ Límites duros en el prompt. Palabras prohibidas en todo el contenido:
 Claude rellena secciones, nunca modifica estructura.
 - No añadir secciones nuevas ni eliminar existentes
 - No cambiar clases CSS, colores ni estructura de grid
-- `test_phishing` es **siempre estático** — no se regenera
+- La tarjeta Pon a prueba tu ojo solo lleva el contenedor del reto; el contenido
+  está en `retos/NN.json` y el motor en `assets/reto/v1/`
 - Solo cambian: textos, títulos, URLs y número de edición
 
 ### 5. Honestidad editorial ante cobertura débil
@@ -669,6 +747,17 @@ Claude recibe el aviso y marca las secciones afectadas con
 - Tono "para ellos", sin ego ("ahora puedes", no "hemos implementado").
 - Prohibido reutilizar coletillas (p. ej. "café en mano").
 - Cada edición se proponen 2-3 aperturas nuevas para elegir.
+- Sin día de publicación: «Cada mes, NextTech llega…», nunca «cada primer
+  miércoles» (la #08 salió un 13 de enero).
+- Empieza por lo útil o positivo de la edición, no por la alerta.
+
+### Regla — Sin comillas angulares (decisión de Miguel, dic-2026)
+- Ninguna « » en el texto de la edición, del reto ni del anuncio, en ES, EN y FR.
+  Se reescribe la frase sin comillas o se usa negrita (p. ej. la opción
+  **Compartir**).
+- La llevan el prompt de `generator.py`, el de `translator.py` (que además las
+  convierte en comillas curvas si aparecen) y la validación de `reto.py`;
+  `review_warnings()` avisa si queda alguna.
 
 ### Regla — Anti-duplicación
 - El preheader NO repite el titular de ninguna sección.
@@ -763,6 +852,10 @@ Aplican a todo el texto de la edición y del anuncio; el prompt de `generator.py
 - [ ] Criterios de comunicación: «tú», siglas explicadas, «este mes» como mucho 1-2 veces,
       datos fieles a la fuente y atribuidos a quien los da (ver «Regla — Criterios de comunicación»)
 - [ ] Revisados los «Avisos para la revisión» del correo de borrador
+- [ ] Enfoque editorial: una sola alerta (Amenaza del mes) con qué hacer; al menos dos tercios de piezas útiles o positivas; sin titulares alarmistas
+- [ ] Sin comillas angulares en ES, EN y FR
+- [ ] Reto interactivo jugado entero en la web (ES, EN, FR; escritorio y móvil): situaciones verosímiles, ninguna dirección real, respuestas y explicaciones correctas
+- [ ] Piezas marcadas como SIN verificar, leídas a mano contra su fuente
 - [ ] Sección "Privacidad al día" presente tras el Reto, con una práctica NUEVA (no repetida de ediciones anteriores) y la nota ISO 27701
 - [ ] Footer con navegación entre ediciones (columna «Ediciones» dinámica vía `editions.json`)
 - [ ] Enlaces a TODAS las NextGuides (Etiquetas, Phishing y VPN; nunca las no enlazadas) con `?from={{EDICION_NUM}}`

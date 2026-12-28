@@ -56,7 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     # Los pasos largos tienen su propio límite, menor que este, para que un
     # cuelgue acabe como FALLO del paso y quede tiempo para el aviso por correo.
-    timeout-minutes: 30
+    # 30 → 45 min: generar (20) + traducir edición y reto (16) + el resto.
+    timeout-minutes: 45
     permissions:
       contents: write   # Necesario para el push a gh-pages
 
@@ -145,7 +146,9 @@ jobs:
       - name: 🚀 Generar y enviar NextTech
         id: generar
         if: steps.check_date.outputs.skip == 'false'
-        timeout-minutes: 14
+        # 14 → 20 min: además de redactar, ahora verifica cada pieza contra su
+        # fuente (verificador.py) y prepara el reto interactivo (reto.py).
+        timeout-minutes: 20
         env:
           ANTHROPIC_API_KEY:  ${{ secrets.ANTHROPIC_API_KEY }}
           MS_TENANT_ID:       ${{ secrets.MS_TENANT_ID }}
@@ -160,14 +163,19 @@ jobs:
       - name: 🌍 Traducir a EN/FR (i18n)
         id: traducir
         if: steps.check_date.outputs.skip == 'false'
-        timeout-minutes: 10
+        timeout-minutes: 16
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EDICION: ${{ steps.edition.outputs.number }}
         run: |
           if [ -f "index.html" ]; then
             # «timeout 9m»: si la traducción se cuelga, se corta aquí y la edición
             # se guarda solo en ES, igual que ante cualquier otro fallo de traducción.
             timeout 9m python translator.py index.html || echo "::warning::Traducción fallida o cortada por tiempo — la edición se guarda solo en ES."
+          fi
+          # Reto interactivo: mismos idiomas. Si falla, el motor lo muestra en español.
+          if [ -f "retos/${EDICION}.json" ]; then
+            timeout 5m python translator.py --reto "retos/${EDICION}.json" || echo "::warning::Traducción del reto fallida o cortada por tiempo: se queda en ES."
           fi
 
       - name: 💾 Guardar la edición en su carpeta (la PORTADA no se toca al generar)
@@ -197,6 +205,8 @@ jobs:
           # miércoles (portada.yml). El index.html generado en la raíz del
           # runner NO se añade al commit (el runner es efímero).
           git add "${EDITION}/"
+          # Datos del reto interactivo de la edición y su histórico (reto.py).
+          [ -f "retos/${EDITION}.json" ] && git add "retos/${EDITION}.json" retos/historico.json
           git diff --staged --quiet || git commit -m "NextTech #${EDITION} generado, pendiente de aprobación — ${{ steps.check_date.outputs.publication_label }}"
           git push origin main
 

@@ -1,0 +1,50 @@
+name: NextTech — Reenviar borrador de revisión
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+# Vuelve a enviar el borrador de revisión de una edición YA generada, leyendo su
+# contenido de NN/index.html. No regenera, no aprueba y no publica: sirve para
+# revisar por correo los cambios hechos a mano después de generar.
+# Va SOLO a REVIEWER_EMAIL. Solo se ejecuta a mano (workflow_dispatch).
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edición cuyo borrador reenviar (ej: 08). Debe existir NN/index.html."
+        required: true
+      nota:
+        description: "Nota opcional para la persona que revisa (aparece como primer aviso del correo)."
+        required: false
+        default: ""
+
+jobs:
+  reenviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: 📥 Checkout del repositorio
+        uses: actions/checkout@v5
+
+      - name: 📧 Reenviar el borrador a REVIEWER_EMAIL
+        env:
+          MS_TENANT_ID:     ${{ secrets.MS_TENANT_ID }}
+          MS_CLIENT_ID:     ${{ secrets.MS_CLIENT_ID }}
+          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
+          MS_SENDER_EMAIL:  ${{ secrets.MS_SENDER_EMAIL }}
+          REVIEWER_EMAIL:   ${{ secrets.REVIEWER_EMAIL }}
+          # Las entradas manuales entran por variables de entorno y se validan
+          # antes de usarse: nunca se interpolan en el script.
+          ED_INPUT: ${{ github.event.inputs.edition }}
+          NOTA:     ${{ github.event.inputs.nota }}
+        run: |
+          ED_RAW="$(echo "$ED_INPUT" | tr -d '[:space:]')"
+          if ! echo "$ED_RAW" | grep -qE '^[0-9]{1,2}$'; then
+            echo "::error::Formato inválido (esperado un número de edición, ej: 8 o 08)"; exit 1
+          fi
+          export EDITION_NUMBER="$(printf '%02d' "$((10#$ED_RAW))")"
+          pip install -q requests
+          python3 reenviar_borrador.py
