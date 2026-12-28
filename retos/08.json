@@ -182,20 +182,20 @@
   "textos": {
     "es": {
       "qr-rrhh": {
-        "titulo": "Un código QR de «Recursos Humanos»",
-        "contexto": "Trabajas en una empresa cuyo dominio de correo es tu-empresa.example. A media mañana te llega este mensaje.",
+        "titulo": "Un código QR de Recursos Humanos",
+        "contexto": "Trabajas en una empresa cuyo dominio de correo es tu-empresa.example. A media mañana te llega este mensaje con un código QR (el cuadrado de puntos que se escanea con la cámara del móvil).",
         "bloques": {
           "de": {
             "texto": "Recursos Humanos",
             "sub": "rrhh@firma-documentos.example",
-            "nota": "El nombre dice «Recursos Humanos», pero la dirección no es la de tu empresa. El nombre lo escribe quien envía; la dirección es lo que cuenta."
+            "nota": "El nombre dice Recursos Humanos, pero la dirección no es la de tu empresa. El nombre lo escribe quien envía; la dirección es lo que cuenta."
           },
           "para": {
             "texto": "tu@tu-empresa.example"
           },
           "asunto": {
             "texto": "Acción requerida: firma la política de vacaciones de 2027 antes del viernes",
-            "nota": "«Acción requerida» y un plazo corto: la prisa busca que actúes sin comprobar nada."
+            "nota": "Un asunto que exige actuar y un plazo corto: la prisa busca que actúes sin comprobar nada."
           },
           "p1": {
             "texto": "Hola: Hemos actualizado la política de vacaciones para 2027."
@@ -233,7 +233,7 @@
         "habito": "Un código QR es un enlace que no puedes leer: si llega por correo y con prisa, no lo escanees."
       },
       "codigo-soporte": {
-        "titulo": "«Soporte» te pide un código",
+        "titulo": "Un chat de Soporte te pide un código",
         "contexto": "Estás trabajando y se abre este chat en Teams. No has pedido ayuda a nadie.",
         "bloques": {
           "aviso": {
@@ -242,7 +242,7 @@
           },
           "contacto": {
             "texto": "Soporte Técnico",
-            "nota": "Cualquiera puede ponerse «Soporte Técnico» como nombre. Por sí solo no dice nada."
+            "nota": "Cualquiera puede ponerse Soporte Técnico como nombre. Por sí solo no dice nada."
           },
           "m1": {
             "sub": "09:12",
@@ -368,7 +368,7 @@
             "porque": "Si desconfías de todo, dejas de trabajar. Lo útil es mirar las señales, y aquí todas son buenas."
           },
           "c": {
-            "texto": "Lo denuncio como phishing, por si acaso.",
+            "texto": "Lo denuncio como phishing (correo fraudulento), por si acaso.",
             "porque": "Una falsa alarma quita tiempo a quien revisa los avisos de verdad. Aquí no hay ninguna señal de alerta."
           }
         },
@@ -379,20 +379,20 @@
     },
     "en": {
       "qr-rrhh": {
-        "titulo": "A QR Code From “Human Resources”",
-        "contexto": "You work at a company whose email domain is tu-empresa.example. Mid-morning, this message arrives.",
+        "titulo": "A QR Code From Human Resources",
+        "contexto": "You work at a company whose email domain is tu-empresa.example. Mid-morning, this message arrives. It comes with a QR code (the square of dots you scan with your phone camera).",
         "bloques": {
           "de": {
             "texto": "Human Resources",
             "sub": "rrhh@firma-documentos.example",
-            "nota": "The name says “Human Resources”, but the address is not your company’s. The sender writes the name; the address is what counts."
+            "nota": "The name says Human Resources, but the address is not your company’s. The sender writes the name; the address is what counts."
           },
           "para": {
             "texto": "tu@tu-empresa.example"
           },
           "asunto": {
             "texto": "Action required: sign the 2027 holiday policy before Friday",
-            "nota": "“Action required” and a short deadline: the rush is there so that you act without checking anything."
+            "nota": "A subject line that demands action and a short deadline: the rush is there so that you act without checking anything."
           },
           "p1": {
             "texto": "Hello: We have updated the holiday policy for 2027."
@@ -430,7 +430,7 @@
         "habito": "A QR code is a link you cannot read: if it arrives by email and in a hurry, do not scan it."
       },
       "codigo-soporte": {
-        "titulo": "“Support” Asks You for a Code",
+        "titulo": "A Support Chat Asks You for a Code",
         "contexto": "You are working and this chat opens in Teams. You have not asked anyone for help.",
         "bloques": {
           "aviso": {
@@ -439,7 +439,7 @@
           },
           "contacto": {
             "texto": "Technical Support",
-            "nota": "Anyone can use “Technical Support” as a name. On its own it tells you nothing."
+            "nota": "Anyone can use Technical Support as a name. On its own it tells you nothing."
           },
           "m1": {
             "sub": "09:12",
@@ -565,7 +565,7 @@
             "porque": "If you distrust everything, you stop working. What helps is looking at the signs, and here they are all good."
           },
           "c": {
-            "texto": "I report it as phishing, just in case.",
+            "texto": "I report it as phishing (a fraudulent email), just in case.",
             "porque": "A false alarm takes time from whoever reviews the real reports. There is no warning sign here."
           }
         },
@@ -576,20 +576,20 @@
     },
     "fr": {
       "qr-rrhh": {
-        "titulo": "Un code QR des « Ressources humaines »",
-        "contexto": "Vous travaillez dans une entreprise dont le domaine de messagerie est tu-empresa.example. En milieu de matinée, ce message arrive.",
+        "titulo": "Un code QR des Ressources humaines",
+        "contexto": "Vous travaillez dans une entreprise dont le domaine de messagerie est tu-empresa.example. En milieu de matinée, ce message arrive. Il contient un code QR (le carré de points que l’on scanne avec l’appareil photo du téléphone).",
         "bloques": {
           "de": {
             "texto": "Ressources humaines",
             "sub": "rrhh@firma-documentos.example",
-            "nota": "Le nom indique « Ressources humaines », mais l’adresse n’est pas celle de votre entreprise. Le nom est choisi par l’expéditeur ; c’est l’adresse qui compte."
+            "nota": "Le nom indique Ressources humaines, mais l’adresse n’est pas celle de votre entreprise. Le nom est choisi par l’expéditeur ; c’est l’adresse qui compte."
           },
           "para": {
             "texto": "tu@tu-empresa.example"
           },
           "asunto": {
             "texto": "Action requise : signez la politique de congés 2027 avant vendredi",
-            "nota": "« Action requise » et un délai court : l’urgence vise à vous faire agir sans rien vérifier."
+            "nota": "Un objet qui exige d’agir et un délai court : l’urgence vise à vous faire agir sans rien vérifier."
           },
           "p1": {
             "texto": "Bonjour : Nous avons mis à jour la politique de congés pour 2027."
@@ -627,7 +627,7 @@
         "habito": "Un code QR est un lien que vous ne pouvez pas lire : s’il arrive par e-mail et dans l’urgence, ne le scannez pas."
       },
       "codigo-soporte": {
-        "titulo": "Le « Support » vous demande un code",
+        "titulo": "Un message du Support vous demande un code",
         "contexto": "Vous travaillez et cette conversation s’ouvre dans Teams. Vous n’avez demandé d’aide à personne.",
         "bloques": {
           "aviso": {
@@ -636,7 +636,7 @@
           },
           "contacto": {
             "texto": "Support technique",
-            "nota": "N’importe qui peut choisir « Support technique » comme nom. À lui seul, il ne dit rien."
+            "nota": "N’importe qui peut choisir Support technique comme nom. À lui seul, il ne dit rien."
           },
           "m1": {
             "sub": "09:12",
@@ -762,7 +762,7 @@
             "porque": "Si vous vous méfiez de tout, vous ne travaillez plus. L’utile est de regarder les signaux, et ici ils sont tous bons."
           },
           "c": {
-            "texto": "Je le signale comme hameçonnage, au cas où.",
+            "texto": "Je le signale comme hameçonnage (un e-mail frauduleux), au cas où.",
             "porque": "Une fausse alerte prend du temps à ceux qui traitent les vrais signalements. Il n’y a ici aucun signal d’alerte."
           }
         },
