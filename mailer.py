@@ -25,6 +25,22 @@ EDITION_NUMBER = os.environ.get("EDITION_NUMBER", "01")
 
 WEB_URL = f"https://nexttech.lognext.com/{EDITION_NUMBER}/"
 
+# Segundos de espera (conexión, respuesta) en las llamadas a Microsoft. Sin
+# límite, una llamada que no responde dejaba el proceso colgado.
+GRAPH_TIMEOUT = (10, 30)
+
+
+def post_microsoft(que: str, url: str, **kwargs):
+    """requests.post con límite de tiempo. Si Microsoft no responde, lo dice en el log y aborta."""
+    try:
+        return requests.post(url, timeout=GRAPH_TIMEOUT, **kwargs)
+    except requests.Timeout:
+        print(f"::error::{que}: Microsoft no respondió en {GRAPH_TIMEOUT[1]} s (límite de tiempo superado)")
+        raise SystemExit(1)
+    except requests.RequestException as e:
+        print(f"::error::{que}: no se pudo conectar con Microsoft ({type(e).__name__})")
+        raise SystemExit(1)
+
 _RADAR_DOT_COLORS = ["#FA3C0F", "#FFFA96", "#3CE6E6", "#C896FF"]
 _TIPO_LABELS      = {"articulo": "ARTÍCULO", "video": "VÍDEO", "quiz": "QUIZ"}
 _TIPO_COLORS      = {"articulo": "#FA3C0F", "video": "#3CE6E6", "quiz": "#FFFA96"}
@@ -52,7 +68,7 @@ def get_access_token() -> str:
         "client_secret": CLIENT_SECRET,
         "scope":         "https://graph.microsoft.com/.default",
     }
-    response = requests.post(url, data=data)
+    response = post_microsoft("Token de Entra ID", url, data=data)
     if not respuesta_ok(response, "Token de Entra ID", 200, json_esperado=True):
         raise SystemExit(1)
     token = response.json()["access_token"]
@@ -202,7 +218,7 @@ def send_draft(content: dict) -> bool:
         "Content-Type":  "application/json",
     }
 
-    response = requests.post(url, headers=headers, json=payload)
+    response = post_microsoft("Graph sendMail (borrador)", url, headers=headers, json=payload)
 
     if respuesta_ok(response, "Graph sendMail (borrador)", 202):
         print(f"  ✅ Borrador enviado a: {', '.join(reviewer_list)}")

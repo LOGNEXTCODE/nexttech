@@ -45,13 +45,13 @@ certificación ENS de LOGNEXT.
 
 ```
 nexttech/
-├── .github/workflows/monthly.yml   # Cron: todos los miércoles 07:00 UTC — genera solo el miércoles exactamente 14 días antes del primer miércoles (NO toca la portada)
+├── .github/workflows/monthly.yml   # Cron: todos los miércoles 07:00 UTC — genera desde 14 días antes del primer miércoles si la carpeta NN/ aún no existe (NO toca la portada); avisa por correo si falla
 ├── .github/workflows/aprobar.yml   # Manual (1 clic): marca una edición como APROBADA en published.json
 ├── .github/workflows/portada.yml   # Cron: miércoles 05:00 UTC — conmuta la portada el primer miércoles SOLO si hay edición aprobada
 ├── published.json                   # Doble candado: {"publicada": NN, "aprobada": NN} — la fuente de verdad de la portada
-├── avisar.py                        # Aviso breve por correo (Graph API) — lo usa portada.yml si no puede conmutar
+├── avisar.py                        # Aviso breve por correo (Graph API) — lo usan portada.yml si no puede conmutar y monthly.yml si la generación falla
 ├── main.py                          # Orquestador principal
-├── pubdate.py                       # Lee PUBLICATION_DATE (fecha de publicación, la fija monthly.yml) + meses en español
+├── pubdate.py                       # Calendario: primer miércoles, generación −14 días y número de edición; lee PUBLICATION_DATE + meses en español
 ├── scraper.py                       # RSS feeds de fuentes oficiales
 ├── generator.py                     # Claude API + diseño HTML oficial
 ├── mailer.py                        # Microsoft Graph API (M365) — envío de borrador de edición
@@ -61,7 +61,7 @@ nexttech/
 
 **Pipeline mensual automático:**
 
-1. GitHub Actions → scraper.py (RSS INCIBE, CCN-CERT, El País, Xataka, etc.)
+1. GitHub Actions → scraper.py (RSS INCIBE, The Hacker News, El País, Xataka, etc.)
 1. Claude API → genera contenido con tono cercano
 1. GitHub Pages → guarda la edición en nexttech.lognext.com/XX (accesible por URL directa; la PORTADA no cambia)
 1. Microsoft Graph API → borrador a sistemas@lognext.com + miguel.aparicio@lognext.com (07:00 UTC)
@@ -72,7 +72,7 @@ nexttech/
 
 | Hito | Cuándo | Cómo |
 |------|--------|------|
-| Generación | Miércoles exactamente 14 días naturales antes del primer miércoles del mes (cae los días 15-24 del mes anterior), 07:00 UTC (09:00 Madrid en verano, 08:00 en invierno). NO toca la portada | `monthly.yml` automático |
+| Generación | Miércoles exactamente 14 días naturales antes del primer miércoles del mes (cae los días 15-24 del mes anterior), 07:00 UTC (09:00 Madrid en verano, 08:00 en invierno). Si ese día el cron llega tarde o la generación falla, se genera en la siguiente pasada mientras la carpeta `NN/` no exista. NO toca la portada | `monthly.yml` automático |
 | Revisión | Ventana de 14 días naturales = 10 laborables sin festivos (miércoles de generación → primer miércoles) | Borrador por email + preview web en `/XX/` (URL directa, sin enlazar) |
 | Aprobación | Cualquier día de la ventana, con 1 clic (valida que la carpeta existe; queda auditado quién y cuándo) | `aprobar.yml` manual (Miguel) |
 | Portada | Primer miércoles, 05:00 UTC (07:00 Madrid en verano, 06:00 en invierno) — SOLO si la edición está aprobada Y su carpeta existe; si no, no cambia y avisa por correo | `portada.yml` automático (dispatch manual para retrasos, p. ej. enero) |
@@ -101,12 +101,27 @@ Reglas del calendario (CRÍTICO — historial de fallos de cron):
 - El cron de `monthly.yml` es `0 7 * * 3` (**todos los miércoles**), SIN rango de
   día de mes. GitHub evalúa día-de-mes y día-de-semana con **OR**, no AND — un
   cron combinado dispara días no deseados (así se generó la #02 el jueves 25-jun
-  en vez del miércoles 24, con el calendario antiguo). El guard bash del primer
-  paso impone el AND: genera solo si hoy es miércoles Y hoy+14 días cae en día 1-7
-  (= primer miércoles).
-- **Fechas**: el workflow calcula UNA variable `PUBLICATION_DATE`
-  (= generación + 14 días) y todos los scripts la leen vía `pubdate.py`
-  (`generator.py`, `mailer.py`, `gen_editions.py`). Nunca usar `datetime.now()`
+  en vez del miércoles 24, con el calendario antiguo).
+- **Ventana de generación (desde 2026-12-28)**: el primer paso ya NO exige que
+  hoy sea miércoles. Genera si se cumplen las dos condiciones: hoy ≥ fecha de
+  generación (14 días antes del próximo primer miércoles) Y la carpeta `NN/` de
+  esa edición no existe. Motivo: GitHub lanza los crons con horas de retraso (el
+  del miércoles 2-dic-2026 corrió el jueves 3) y el guard antiguo, que pedía
+  «hoy es miércoles», se habría saltado la generación sin avisar. Además, si una
+  generación falla, la pasada del miércoles siguiente la repite sola.
+- **La generación no puede quedarse colgada ni fallar en silencio** (la #08 se
+  cortó a los 15 minutos el 23-dic-2026 con el log vacío y nadie lo supo en
+  cinco días): `PYTHONUNBUFFERED=1` en el workflow; límites de tiempo en las
+  fuentes RSS y los enlaces (`con_limite` en `scraper.py`), en la API de Claude
+  (`CLAUDE_TIMEOUT` en `generator.py`) y en Microsoft (`post_microsoft` en
+  `mailer.py`); los pasos largos tienen `timeout-minutes` propio; y si el job
+  falla o se cancela, `monthly.yml` avisa por correo con `avisar.py`. Toda
+  llamada de red nueva debe llevar límite de tiempo.
+- **Fechas**: el workflow fija UNA variable `PUBLICATION_DATE` (el próximo
+  primer miércoles, calculado por `pubdate.py`) y todos los scripts la leen vía
+  `pubdate.py` (`generator.py`, `mailer.py`, `gen_editions.py`). El calendario
+  (primer miércoles, −14 días, número de edición) se calcula SOLO en
+  `pubdate.py`. Nunca usar `datetime.now()`
   para etiquetar mes/año de la edición (la generación ocurre en el mes anterior)
   ni `strftime("%B")` (locale C del runner → meses en inglés): meses siempre
   desde las listas en español.
@@ -115,7 +130,7 @@ Reglas del calendario (CRÍTICO — historial de fallos de cron):
   (ej.: generación 23-dic-2026 → publicación 6-ene-2027 → #08).
 - En `workflow_dispatch` manual el guard se omite; los inputs `edition_number` y
   `publication_date` permiten fijar número y mes/año si se regenera fuera del
-  calendario.
+  calendario (`auto` = próximo primer miércoles).
 - **Doble candado de portada**: generar NUNCA cambia la portada ni
   `editions.json`. La portada solo la conmuta `portada.yml` (primer miércoles,
   o su dispatch manual) y siempre con los dos candados: edición marcada como
@@ -315,18 +330,24 @@ KPIs objetivo:
 
 ### 🔴 Prioridad alta (fuentes oficiales)
 
-- **INCIBE** — incibe.es
-- **CCN-CERT** — ccn-cert.cni.es
+- **INCIBE** — avisos de INCIBE-CERT (`incibe.es/incibe-cert/alerta-temprana/avisos/feed`;
+  el feed general `incibe.es/feed` dejó de existir)
+- **CCN-CERT** — ccn-cert.cni.es. **Desactivada desde dic-2026**: toda la web
+  responde 403 a los robots (control antibots). Está comentada en `scraper.py`
+  con el motivo; no se intenta saltar ese control.
 
 ### 📰 Medios especializados
 
 - **The Hacker News** — thehackernews.com
 - **Bleeping Computer** — bleepingcomputer.com
-- **Hispasec / Una al día** — unaaldia.hispasec.com
+- **Hispasec / Una al día** — unaaldia.hispasec.com (sin publicaciones desde el 23-oct-2026)
 
 ### 🇪🇸 Medios en español
 
 - **El País Tecnología**, **Xataka**, **El Mundo Tecnología**
+
+Si una fuente no da ningún artículo (dirección cambiada, bloqueo, sin novedades), el
+log lo dice y el correo de revisión lo incluye en «Avisos para la revisión».
 
 -----
 

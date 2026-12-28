@@ -4,6 +4,7 @@ Extrae noticias de ciberseguridad y tecnología desde feeds RSS oficiales.
 """
 
 import re
+import threading
 import feedparser
 import requests
 from datetime import datetime, timedelta
@@ -12,18 +13,24 @@ from typing import List, Dict
 # ─── FUENTES RSS ───────────────────────────────────────────────────────────────
 SOURCES = [
     # Prioridad alta: fuentes oficiales españolas
+    # INCIBE retiró el feed general (incibe.es/feed → 404). Este es el de avisos
+    # de seguridad de INCIBE-CERT, el que anuncia la propia web (dic-2026).
     {
         "name": "INCIBE",
-        "url": "https://www.incibe.es/feed",
+        "url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed",
         "category": "seguridad",
         "priority": 1,
     },
-    {
-        "name": "CCN-CERT",
-        "url": "https://www.ccn-cert.cni.es/rss.html",
-        "category": "seguridad",
-        "priority": 1,
-    },
+    # CCN-CERT: DESACTIVADA en diciembre de 2026. Toda la web ccn-cert.cni.es
+    # responde HTTP 403 a los robots (control antibots con reto de JavaScript) y
+    # ccn.cni.es no publica RSS. No se intenta saltar ese control. Para
+    # reactivarla, comprueba antes que la dirección devuelve un feed.
+    # {
+    #     "name": "CCN-CERT",
+    #     "url": "https://www.ccn-cert.cni.es/rss.html",
+    #     "category": "seguridad",
+    #     "priority": 1,
+    # },
     # Medios internacionales de seguridad
     {
         "name": "The Hacker News",
@@ -58,13 +65,61 @@ SOURCES = [
     },
     {
         "name": "El Mundo Tecnología",
-        "url": "https://e00-elmundo.uecdn.es/elmundo/rss/tecnologia.xml",
+        "url": "https://e00-elmundo.uecdn.es/rss/tecnologia.xml",
         "category": "tecnologia",
         "priority": 2,
     },
 ]
 
 DAYS_LOOKBACK = 35
+
+# Límites de tiempo por fuente. feedparser.parse(url) descarga sin límite alguno
+# y una fuente que no responde dejaba el proceso colgado, así que la descarga la
+# hace requests con estos topes y feedparser solo interpreta el contenido.
+FEED_TIMEOUT     = (10, 20)   # segundos: conexión, espera entre datos
+FEED_MAX_SECONDS = 45         # tope total por fuente
+_FEED_UA = {"User-Agent": "Mozilla/5.0 (compatible; NextTech/1.0; +https://nexttech.lognext.com)"}
+
+# Fuentes que no han dado ningún artículo en esta ejecución, con el motivo.
+# generator.py las añade a los avisos del correo de revisión.
+FUENTES_SIN_ARTICULOS: List[str] = []
+
+
+def con_limite(segundos: float, funcion, *args, **kwargs):
+    """Ejecuta funcion(*args, **kwargs) con un tope de tiempo de reloj.
+
+    Devuelve su resultado o relanza su excepción; si no ha terminado a los
+    `segundos`, lanza TimeoutError y deja de esperarla.
+
+    El `timeout` de requests solo limita la espera entre un dato y el siguiente:
+    un servidor que envía la respuesta con cuentagotas no lo dispara nunca y la
+    descarga no termina. Este tope sí lo corta. La tarea abandonada queda en un
+    hilo secundario que muere al acabar el proceso.
+    """
+    caja = {}
+
+    def tarea():
+        try:
+            caja["resultado"] = funcion(*args, **kwargs)
+        except BaseException as e:  # noqa: BLE001: se relanza en el hilo principal
+            caja["error"] = e
+
+    hilo = threading.Thread(target=tarea, daemon=True)
+    hilo.start()
+    hilo.join(segundos)
+    if hilo.is_alive():
+        raise TimeoutError(f"sin terminar a los {segundos} s")
+    if "error" in caja:
+        raise caja["error"]
+    return caja["resultado"]
+
+
+def _descargar_feed(url: str) -> bytes:
+    """Contenido de un feed. Lanza una excepción si responde con error."""
+    r = requests.get(url, headers=_FEED_UA, timeout=FEED_TIMEOUT)
+    r.raise_for_status()
+    return r.content
+
 
 PROTECTED_CLIENTS = [
     "atradius", "axa", "bnp", "cetelem", "europassistance",
@@ -86,6 +141,14 @@ NEGATIVE_KEYWORDS = [
 ]
 
 
+# Los clientes se buscan como PALABRA ENTERA. Buscados como subcadena, «rsi»
+# coincidía con «versión»/«versiones» y «zara» con «Zaragoza»: el filtro
+# descartaba casi todos los avisos de vulnerabilidades en español (8 de los 8
+# de INCIBE el 28-dic-2026).
+_RE_CLIENTE = re.compile(
+    r"(?<!\w)(?:" + "|".join(re.escape(c) for c in PROTECTED_CLIENTS) + r")(?!\w)")
+
+
 def fetch_articles(max_per_source: int = 10) -> List[Dict]:
     """
     Descarga artículos de todas las fuentes RSS.
@@ -94,11 +157,12 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
     """
     cutoff = datetime.now() - timedelta(days=DAYS_LOOKBACK)
     articles = []
+    FUENTES_SIN_ARTICULOS.clear()
 
     for source in SOURCES:
         print(f"  📡 Leyendo: {source['name']}...")
         try:
-            feed = feedparser.parse(source["url"])
+            feed = feedparser.parse(con_limite(FEED_MAX_SECONDS, _descargar_feed, source["url"]))
             count = 0
 
             for entry in feed.entries:
@@ -135,9 +199,24 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
                 })
                 count += 1
 
+            if count == 0:
+                motivo = (f"sin artículos de los últimos {DAYS_LOOKBACK} días "
+                          f"({len(feed.entries)} entradas en el feed)")
+                print(f"  ⚠️  {source['name']}: {motivo}")
+                FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
+
+        except (requests.Timeout, TimeoutError):
+            motivo = "no responde a tiempo (límite de tiempo superado)"
+            print(f"  ⏱️  {source['name']}: {motivo}. Se omite esta fuente.")
+            FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
+        except requests.HTTPError as e:
+            motivo = f"el feed responde HTTP {e.response.status_code}; revisa su dirección en scraper.py"
+            print(f"  ⚠️  {source['name']}: {motivo}")
+            FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
         except Exception as e:
-            print(f"  ⚠️  Error en {source['name']}: {e}")
-            continue
+            motivo = f"error al leer el feed ({type(e).__name__})"
+            print(f"  ⚠️  {source['name']}: {motivo}: {e}")
+            FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
 
     articles.sort(
         key=lambda x: (x["priority"], -(x["date_raw"].timestamp() if x["date_raw"] else 0))
@@ -161,7 +240,7 @@ def filter_articles(articles: list) -> list:
                 article.get('summary', '')).lower()
 
         # Regla 1: cliente protegido + keyword negativo → descartar
-        client_mentioned = any(client in text for client in PROTECTED_CLIENTS)
+        client_mentioned = bool(_RE_CLIENTE.search(text))
         negative_mentioned = any(kw in text for kw in NEGATIVE_KEYWORDS)
 
         if client_mentioned and negative_mentioned:
@@ -196,7 +275,7 @@ def validate_freshness(articles: List[Dict]) -> Dict:
     if len(security) < 3:
         warnings.append(
             f"Solo {len(security)} artículos de seguridad — "
-            f"posible caída de INCIBE/CCN-CERT/THN"
+            f"posible caída de INCIBE/THN"
         )
     if not articles:
         warnings.append("Sin artículos — scraping completamente fallido")
