@@ -43,6 +43,19 @@ def run():
     print("\n✍️  PASO 2: Generando NextTech con Claude API...\n")
     web_html, content = generate(articles, warnings=freshness["warnings"])
 
+    # 2b. Reto interactivo de la edición (retos/NN.json). Nunca aborta la
+    # generación: si no sale, se usa el banco de reserva o se avisa en el correo.
+    print("\n🎯 PASO 2b: Preparando el reto interactivo...\n")
+    try:
+        from reto import preparar
+        _, avisos_reto = preparar(edition)
+    except Exception as e:  # noqa: BLE001
+        avisos_reto = [f"Reto: error al prepararlo ({type(e).__name__}: {e}); "
+                       f"hay que escribir retos/{edition}.json a mano"]
+    for aviso in avisos_reto:
+        print(f"     • {aviso}")
+    content.setdefault("avisos_revision", []).extend(avisos_reto)
+
     # 3. Guardar HTML — index.html para GitHub Pages
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(web_html)

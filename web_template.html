@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="edicion" content="{{EDICION_NUM}}">
-<title>NextTech #{{EDICION_NUM}} — LOGNEXT</title>
+<title>NextTech #{{EDICION_NUM}} · LOGNEXT</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 521 438'><polygon fill='%23000029' points='175,119 116,119 201,219 115,320 175,320 243,243 243,196'/><polygon fill='%23000029' points='344,119 403,119 318,219 404,320 344,320 276,243 276,196'/><polygon fill='%23FA3C0F' points='92,348 27,408 86,408 149,348'/><polygon fill='%23FA3C0F' points='425,90 489,30 430,30 369,90'/></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>
@@ -672,6 +672,7 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
 @media (max-width: 600px) { .lang-selector { margin-top: 2px; } .lang-btn { font-size: 10px; padding: 2px 3px; } }
 
 </style>
+<link rel="stylesheet" href="/assets/reto/v1/reto.css">
 </head>
 <body>
 
@@ -882,33 +883,16 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
       </div>
     </div>
 
-    <!-- 5. PHISHING TEST — estático, ancho completo -->
+    <!-- 5. PON A PRUEBA TU OJO · reto interactivo por situaciones, ancho completo.
+         El motor es fijo (/assets/reto/v1/) y los datos de cada edición van en
+         /retos/NN.json (los prepara reto.py al generar). Sin datos, la tarjeta
+         muestra solo el titular. -->
     <div class="card card-phishing full-width" onmouseenter="trackSection('phishing_test')">
-      <div class="section-tag" style="color:var(--violet)" data-i18n="tag-phishing">&#127919; Pon a prueba tu ojo &#8212; Test del mes</div>
-      <div class="card-title" data-i18n="phishing-title">&#191;Detectar&#237;as este email antes de hacer clic?</div>
-      <div class="card-text" data-i18n="phishing-intro">Este es el tipo de correo que usan los atacantes. Tiene todos los ingredientes: urgencia, remitente aparentemente leg&#237;timo y un enlace tentador. &#191;Sabr&#237;as que es falso?</div>
-      <div class="phishing-inner">
-        <div class="phishing-email-preview">
-          <div class="phishing-email-header">
-            <div><strong>De:</strong> soporte@microsoft-365security.com</div>
-            <div><strong>Para:</strong> tu@lognext.com</div>
-            <div class="phishing-email-subject">&#9888;&#65039; URGENTE: Tu cuenta de Microsoft 365 ser&#225; suspendida en 24h</div>
-          </div>
-          <div class="phishing-email-body">
-            Hola,<br><br>
-            Hemos detectado actividad sospechosa en tu cuenta corporativa. Para evitar la suspensi&#243;n inmediata de tu acceso, debes verificar tu identidad en las pr&#243;ximas <strong>24 horas</strong>.<br><br>
-            <a href="javascript:void(0)" onclick="return false;" style="color:#1a73e8;text-decoration:underline;cursor:not-allowed;">&#8594; Verificar mi cuenta ahora</a><br><br>
-            Si no realizas esta verificaci&#243;n, tu acceso quedar&#225; bloqueado y deber&#225;s contactar con el departamento de IT para restaurarlo.<br><br>
-            Atentamente,<br>
-            Equipo de Seguridad de Microsoft
-          </div>
-        </div>
-        <div class="phishing-question" data-i18n="phishing-question">&#191;Es este email leg&#237;timo o un intento de phishing?</div>
-        <div class="phishing-buttons">
-          <button class="phishing-btn phishing-btn-yes" onclick="answerPhishing(false)" data-i18n="phishing-btn-yes">&#9888;&#65039; Es phishing &#8212; No har&#237;a clic</button>
-          <button class="phishing-btn phishing-btn-no"  onclick="answerPhishing(true)" data-i18n="phishing-btn-no">&#9989; Parece leg&#237;timo &#8212; Har&#237;a clic</button>
-        </div>
-        <div class="phishing-result" id="phishing-result"></div>
+      <div class="section-tag" style="color:var(--violet)" data-i18n="tag-phishing">&#127919; Pon a prueba tu ojo</div>
+      <div class="card-title" data-i18n="phishing-title">Situaciones del día a día: ¿qué harías tú?</div>
+      <div class="card-text" data-i18n="phishing-intro">Mensajes como los que puedes recibir cualquier día. Examina cada uno, decide qué harías y quédate con un hábito sencillo. Una pista: no todos son un engaño.</div>
+      <div class="reto" id="reto-ojo" data-src="/retos/{{EDICION_NUM}}.json">
+        <noscript><p>Este reto necesita JavaScript. Actívalo en tu navegador para jugar.</p></noscript>
       </div>
     </div>
 
@@ -916,23 +900,23 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
     <div class="card card-links full-width" style="padding-bottom:36px;background:transparent;border:none;box-shadow:none;" onmouseenter="trackSection('enlaces')">
       <div class="section-tag" style="color:var(--violet)"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> <span data-i18n="tag-links">Por si quieres caer en el agujero</span></div>
       <div class="links-grid">
-        <a href="{{RECURSOS_1_URL}}" class="link-card lc-news" target="_blank" onclick="trackLink('articulo', this.href)">
+        <a href="{{RECURSOS_1_URL}}" class="link-card lc-news" target="_blank" onclick="trackLink('guia_1', this.href)">
   <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
-  <span class="link-label" data-i18n="link-1-label">Artículo</span>
+  <span class="link-label" data-i18n="link-1-label">Guía</span>
   <span class="link-title" data-i18n="link-1-title">{{RECURSOS_1_TITULO}}</span>
   <span class="link-desc" data-i18n="link-1-desc">{{RECURSOS_1_DESC}}</span>
   <span class="link-source" data-i18n="link-1-source">{{RECURSOS_1_FUENTE}}</span>
 </a>
-<a href="{{RECURSOS_2_URL}}" class="link-card lc-video" target="_blank" onclick="trackLink('video', this.href)">
-  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span>
-  <span class="link-label" data-i18n="link-2-label">Vídeo</span>
+<a href="{{RECURSOS_2_URL}}" class="link-card lc-news" target="_blank" onclick="trackLink('guia_2', this.href)">
+  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
+  <span class="link-label" data-i18n="link-2-label">Guía</span>
   <span class="link-title" data-i18n="link-2-title">{{RECURSOS_2_TITULO}}</span>
   <span class="link-desc" data-i18n="link-2-desc">{{RECURSOS_2_DESC}}</span>
   <span class="link-source" data-i18n="link-2-source">{{RECURSOS_2_FUENTE}}</span>
 </a>
-<a href="{{RECURSOS_3_URL}}" class="link-card lc-quiz" target="_blank" onclick="trackLink('quiz', this.href)">
-  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-  <span class="link-label" data-i18n="link-3-label">Quiz interactivo</span>
+<a href="{{RECURSOS_3_URL}}" class="link-card lc-news" target="_blank" onclick="trackLink('guia_3', this.href)">
+  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
+  <span class="link-label" data-i18n="link-3-label">Guía</span>
   <span class="link-title" data-i18n="link-3-title">{{RECURSOS_3_TITULO}}</span>
   <span class="link-desc" data-i18n="link-3-desc">{{RECURSOS_3_DESC}}</span>
   <span class="link-source" data-i18n="link-3-source">{{RECURSOS_3_FUENTE}}</span>
@@ -1100,34 +1084,6 @@ function drawNebula() {
   requestAnimationFrame(drawNebula);
 }
 drawNebula();
-function answerPhishing(clickedYes) {
-  const result = document.getElementById('phishing-result');
-  if (!clickedYes) {
-    trackPhishing('correct');
-    result.className = 'phishing-result show correct';
-    result.innerHTML = '<strong>✅ ¡Correcto! Este email es phishing.</strong><br><br>Buen ojo. Aquí tienes las pistas que lo delatan:<div class="phishing-clues"><div class="phishing-clue">⚠️ <span>El dominio del remitente es <strong>microsoft-365security.com</strong>, no microsoft.com</span></div><div class="phishing-clue">⚠️ <span>Microsoft nunca os pedirá verificación por email con <strong>urgencia de 24h</strong></span></div><div class="phishing-clue">⚠️ <span>El enlace «Verificar mi cuenta» lleva a un dominio desconocido, no a microsoft.com</span></div><div class="phishing-clue">✅ <span>Ante la duda: <strong>llamad a IT</strong> antes de hacer clic en cualquier enlace urgente</span></div></div>';
-  } else {
-    trackPhishing('incorrect');
-    result.className = 'phishing-result show wrong';
-    result.innerHTML = '<strong>❌ ¡Cuidado! Este email es phishing.</strong><br><br>Habrías caído. Estas son las señales de alarma que pasaste por alto:<div class="phishing-clues"><div class="phishing-clue">🚨 <span>El dominio del remitente es <strong>microsoft-365security.com</strong> — NO es Microsoft</span></div><div class="phishing-clue">🚨 <span>La urgencia artificial («24h») es la táctica más usada para que no pienses</span></div><div class="phishing-clue">🚨 <span>Microsoft nunca suspende cuentas por email sin avisos previos en el portal</span></div><div class="phishing-clue">✅ <span>Regla de oro: <strong>ante la duda, llama a IT</strong> antes de hacer clic</span></div></div>';
-  }
-  try {
-    fetch('https://script.google.com/macros/s/APPS_SCRIPT_ID/exec', {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fecha: new Date().toLocaleDateString('es-ES'),
-        hora: new Date().toLocaleTimeString('es-ES'),
-        edicion: '{{EDICION_NUM}}',
-        respuesta: clickedYes ? 'incorrecto' : 'correcto',
-        boton: clickedYes ? 'Parece legítimo - Haría clic' : 'Es phishing - No haría clic'
-      })
-    });
-  } catch(e) {}
-  document.querySelectorAll('.phishing-btn').forEach(b => { b.disabled = true; b.style.opacity = '0.5'; b.style.cursor = 'default'; });
-}
-
 document.addEventListener('click', function(e) {
   const a = e.target.closest('a[href]');
   if (!a) return;
@@ -1158,10 +1114,10 @@ document.addEventListener('click', function(e) {
       <button class="cookie-modal-close" id="closeCookieModal">&times;</button>
     </div>
     <div class="cookie-modal-body">
-      <p data-i18n="ck-p1">Usamos cookies para mejorar tu experiencia de navegación, mostrarte anuncios o contenidos personalizados y analizar nuestro tráfico. Al hacer clic en «Aceptar todas» das tu consentimiento a nuestro uso de las cookies.</p>
+      <p data-i18n="ck-p1">Usamos cookies para mejorar tu experiencia de navegación, mostrarte anuncios o contenidos personalizados y analizar nuestro tráfico. Al hacer clic en Aceptar todas das tu consentimiento a nuestro uso de las cookies.</p>
       <h3 data-i18n="ck-customize">Personalizar las preferencias de consentimiento</h3>
       <p data-i18n="ck-p2">Usamos cookies para ayudarte a navegar de manera eficiente y realizar ciertas funciones. Encontrarás información detallada sobre cada una de las cookies bajo cada categoría de consentimiento a continuación.</p>
-      <p data-i18n="ck-p3">Las cookies categorizadas como «Necesarias» se guardan en tu navegador, ya que son esenciales para permitir las funcionalidades básicas del sitio web.</p>
+      <p data-i18n="ck-p3">Las cookies categorizadas como necesarias se guardan en tu navegador, ya que son esenciales para permitir las funcionalidades básicas del sitio web.</p>
       <p data-i18n="ck-p4">También utilizamos cookies de terceros que nos ayudan a analizar cómo utilizas este sitio, guardar tus preferencias y ofrecerte el contenido que te sea relevante. Estas cookies solo se guardan en tu navegador previo consentimiento por tu parte.</p>
       <p data-i18n="ck-p5">Puedes optar por activar o desactivar alguna o todas estas cookies, aunque la desactivación de algunas podría afectar a tu experiencia de navegación.</p>
       <div class="cookie-category">
@@ -1381,5 +1337,6 @@ function drawParticles() {
 
 </script>
 <script src="/editions-nav.js" defer></script>
+<script src="/assets/reto/v1/reto.js" defer></script>
 </body>
 </html>

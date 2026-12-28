@@ -1,0 +1,74 @@
+[
+  {
+    "edicion": "01",
+    "origen": "manual",
+    "ids": [],
+    "temas": [
+      "correo, fraude: tu cuenta de Microsoft 365 será suspendida en 24 horas"
+    ]
+  },
+  {
+    "edicion": "02",
+    "origen": "manual",
+    "ids": [],
+    "temas": [
+      "correo, fraude: nóminas compartidas en un SharePoint falso"
+    ]
+  },
+  {
+    "edicion": "03",
+    "origen": "manual",
+    "ids": [],
+    "temas": [
+      "chat, fraude: alguien que dice ser de Dirección pide una transferencia urgente por Teams"
+    ]
+  },
+  {
+    "edicion": "04",
+    "origen": "manual",
+    "ids": [],
+    "temas": [
+      "móvil, fraude: SMS de un paquete de Correos retenido"
+    ]
+  },
+  {
+    "edicion": "05",
+    "origen": "manual",
+    "ids": [],
+    "temas": [
+      "repaso de un simulacro interno de phishing"
+    ]
+  },
+  {
+    "edicion": "06",
+    "origen": "manual",
+    "ids": [],
+    "temas": [
+      "correo, fraude: dos correos de un banco, uno legítimo y otro falso"
+    ]
+  },
+  {
+    "edicion": "07",
+    "origen": "manual",
+    "ids": [],
+    "temas": [
+      "correo, fraude: un proveedor comunica un cambio de cuenta bancaria"
+    ]
+  },
+  {
+    "edicion": "08",
+    "origen": "manual",
+    "ids": [
+      "qr-rrhh",
+      "codigo-soporte",
+      "aviso-inesperado",
+      "acta-reunion"
+    ],
+    "temas": [
+      "correo, fraude: Un código QR de Recursos Humanos",
+      "chat, fraude: Un chat de Soporte te pide un código",
+      "movil, fraude: Un aviso de inicio de sesión que no esperabas",
+      "correo, fiable: Una compañera te comparte un archivo"
+    ]
+  }
+]

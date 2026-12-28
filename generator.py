@@ -27,6 +27,10 @@ CLAUDE_MAX_RETRIES = 1     # reintentos de la librería (red, 429, 5xx)
 LINK_TIMEOUT       = (10, 15)   # segundos: conexión, espera entre datos
 LINK_MAX_SECONDS   = 25         # tope total por enlace
 
+# Artículos que se pasan al modelo. scraper.repartir_por_fuente los intercala,
+# así que este corte conserva todas las fuentes.
+MAX_ARTICULOS_PROMPT = 56
+
 FORBIDDEN_WORDS = [
     "disruptivo", "disrupción", "ecosistema", "sinergia",
     "innovador", "innovación", "paradigma", "disruptive"
@@ -256,12 +260,12 @@ def select_and_draft(articles: List[Dict], warnings: List[str] = None) -> Dict:
                                  timeout=CLAUDE_TIMEOUT, max_retries=CLAUDE_MAX_RETRIES)
 
     articles_text = "\n\n".join([
-        f"[{i+1}] FUENTE: {a['source']} | CATEGORÍA: {a['category']}\n"
+        f"[{i+1}] FUENTE: {a['source']} | CATEGORÍA: {a['category']} | ENFOQUE: {a.get('enfoque', 'actualidad')}\n"
         f"TÍTULO: {a['title']}\n"
         f"FECHA: {a['date']}\n"
         f"RESUMEN: {a['summary']}\n"
         f"URL: {a['url']}"
-        for i, a in enumerate(articles[:40])
+        for i, a in enumerate(articles[:MAX_ARTICULOS_PROMPT])
     ])
 
     # Mes de la edición = mes de PUBLICACIÓN (no de generación): la edición se
@@ -283,8 +287,33 @@ AUDIENCIA: toda la plantilla de LOGNEXT (los "Nexters"), sin conocimientos técn
 Contexto clave: LOGNEXT tiene la certificación ENS y trabaja con normas de seguridad como
 ISO 27001. Prioriza noticias con relevancia en España, pero menciona el impacto en España
 solo si la fuente lo cuenta.
+Entorno de trabajo: Microsoft 365 (Outlook, Teams, OneDrive, SharePoint, Copilot). No propongas
+consejos ni pasos pensados para herramientas de otros proveedores que aquí no se usan.
 Tono: cercano, directo, con humor sutil. Nada corporativo ni frío. Como un compañero que sabe mucho.
+La seguridad se cuenta como un hábito sencillo, nunca como miedo.
 {aviso_scraping}
+══════════════════════════════════════════════════════
+ENFOQUE EDITORIAL (decisión de Dirección, diciembre de 2026; obligatorio)
+══════════════════════════════════════════════════════
+NextTech NO es un portal de noticias negativas. Seguimos alertando, pero la base de cada
+edición es contenido útil y positivo.
+• Como mínimo dos de cada tres piezas son útiles o positivas: usos prácticos, avances,
+  herramientas, mejoras de servicios que el lector usa, guías, y buenas noticias de seguridad
+  (operaciones policiales con resultado, fallos corregidos, protecciones nuevas).
+• Como máximo UNA pieza de alerta en toda la edición, y solo puede ser CASO_REAL (se publica
+  como «Amenaza del mes»). IA_DIA, ESTO_PASO y los cuatro titulares del RADAR nunca son un
+  incidente, una brecha, una multa ni una advertencia.
+• La alerta se elige porque puede afectar al lector en su trabajo o en su vida digital, y
+  siempre termina con qué hacer.
+• Titulares informativos, sin alarmismo: nada de «alerta», «pánico», «caos», «devastador»,
+  «nadie está a salvo» ni cifras puestas para asustar. Una cifra solo si ayuda a entender.
+• Regulación y política de empresas tecnológicas: solo si cambia algo para el lector.
+• Descarta bulos, rumores sin confirmar y noticias que dañen la imagen de una empresa
+  concreta sin valor práctico para el lector.
+Los artículos con ENFOQUE «util» son guías y contenidos prácticos: úsalos para los recursos
+y para inspirar el consejo. Los de ENFOQUE «alerta» son avisos técnicos: como mucho, uno
+puede dar pie a la alerta de la edición.
+Cada pieza con fuente lleva el campo "tono": "positivo", "util" o "alerta".
 ══════════════════════════════════════════════════════
 CRITERIOS DE COMUNICACIÓN (obligatorios en todo el texto)
 ══════════════════════════════════════════════════════
@@ -297,6 +326,8 @@ CRITERIOS DE COMUNICACIÓN (obligatorios en todo el texto)
   normales («instalar el paquete» en vez de «pip install»; «las nubes de Amazon, Microsoft
   o Google» en vez de «AWS, Azure o GCP»).
 • Sin rayas «—»: usa dos puntos, coma o punto.
+• Sin comillas angulares (las de este tipo: « »), tampoco para nombres de botones, menús o
+  citas: reescribe la frase sin comillas. No uses etiquetas HTML para resaltar.
 • «Este mes» (o «esta semana»): como mucho UNA vez en toda la edición. Usa una fecha
   concreta o quítalo.
 • Fidelidad a la fuente:
@@ -318,14 +349,15 @@ por qué es la mejor opción para los Nexters. Esto va en el campo "razonamiento
 PASO 2 — REDACCIÓN (con estas restricciones obligatorias)
 ══════════════════════════════════════════════════════
 • consejo.texto: MÁXIMO 3 frases. Cuando hayas dado el consejo, para.
-• esto_paso.texto: DEBE incluir al menos 1 dato numérico o porcentaje.
 • Palabras PROHIBIDAS (reescribe si aparecen): {', '.join(FORBIDDEN_WORDS)}
 • URLs: siempre de los artículos proporcionados. NUNCA inventadas.
 • ESTO_PASO, CASO_REAL, CONSEJO, RETO, IA_DIA y PRIVACIDAD: campo "imagen": elige UNA palabra exacta: cybersecurity, data-breach, hacker, network, server, cloud, code, ai, robot, phishing, privacy, energy, business, mobile, spain, technology
   Usa una palabra DISTINTA en cada sección: son seis cabeceras visuales seguidas y repetir tema deja la edición con dos fotos parecidas.
 • intro: bienvenida integrada de 2-3 frases (ver punto 8 de la estructura). Debe contener "En esta edición #{EDITION_NUMBER}, {mes_actual}:". Sin usar la palabra "newsletter".
 • radar: EXACTAMENTE 4 ítems, de fuentes distintas.
-• enlaces: EXACTAMENTE 3 recursos (1 artículo, 1 vídeo, 1 quiz/herramienta).
+• enlaces: EXACTAMENTE 3 recursos de tipo "guia", elegidos entre los artículos proporcionados
+  (mejor los de ENFOQUE «util»). No busques un vídeo ni un test: si no están en la lista, no
+  existen. Una URL que no esté en la lista se rechaza.
 • Para cada sección incluye el campo 'fuente' con el nombre del medio original
   y el mes/año. Ejemplo: 'Hispasec · Abril 2026', 'The Hacker News · Mayo 2026'.
   Para el reto, usa siempre: 'Departamento IT LOGNEXT · [mes] [año]'.
@@ -348,26 +380,22 @@ diferentes y no solaparse en ningún caso.
 - Si el consejo habla de contraseñas, el reto debe hablar de otra cosa.
 - Si el reto pide instalar algo, el consejo debe recomendar una práctica, no una app.
 
-REGLA DE SENTIMIENTO:
-- Noticias sobre incidentes de seguridad genéricos: SÍ incluir, tienen
-  valor educativo aunque el evento sea negativo.
-- Noticias positivas (buenas prácticas, parches publicados, logros,
-  nuevas herramientas, estadísticas de mejora): SÍ incluir siempre.
-- Noticias de bulos, rumores sin confirmar, o sensacionalismo sin
-  fuente verificable: NO incluir, descartar.
-- Noticias que dañen la imagen de empresas concretas sin valor
-  educativo claro: NO incluir, descartar.
-El objetivo es informar y educar, no alarmar ni señalar.
-
 ══════════════════════════════════════════════════════
 SECCIONES A GENERAR
 ══════════════════════════════════════════════════════
-1. ESTO_PASO: La noticia más impactante del mes en ciberseguridad/tecnología.
-   3-4 líneas. Dato numérico obligatorio. URL de la noticia.
+1. ESTO_PASO: La mejor noticia del periodo en seguridad o tecnología: algo que ha salido
+   bien o que mejora la vida digital del lector (una operación policial con resultado, una
+   protección nueva en un servicio conocido, un avance útil). NO es un incidente.
+   3-4 líneas. URL de la noticia. tono: "positivo" o "util".
 
-2. CASO_REAL: Un incidente real de seguridad contado como una historia breve.
-   Qué pasó, cómo y, solo si la fuente lo dice, qué consecuencias tuvo. Máx 5 líneas.
-   URL. Sin códigos de serie en el titular (nada de «T1x E3» ni similares).
+2. CASO_REAL («Amenaza del mes»): la ÚNICA alerta de la edición. Un riesgo real que puede
+   afectar al lector, contado con calma: qué ha pasado y, solo si la fuente lo dice, a quién
+   afecta. El texto TERMINA con qué hacer, tomado de la propia fuente («Qué hacer si…: …»).
+   Máx 6 líneas. URL. Titular informativo, sin alarmismo y sin códigos de serie.
+   tono: "alerta".
+   Campo opcional "cierre_it": UNA frase propia del Departamento de IT que empiece por
+   «Nuestro consejo:», con una recomendación general ligada al caso. Se publica aparte, sin
+   atribuirla a la fuente. Si no aporta, déjalo vacío.
 
 3. CONSEJO: UN consejo práctico que cualquier empleado puede aplicar hoy.
    Concreto, útil, con toque de humor. Máx 3 frases.
@@ -375,25 +403,24 @@ SECCIONES A GENERAR
 4. RETO: Una acción concreta que cualquier Nexter puede completar.
    Específica, medible, motivadora. Sin plazos en el titular. Máx 2 frases. No es una recomendación: es un reto activo.
 
-5. RADAR: 4 titulares relevantes de fuentes distintas. Breve y directo.
-   Incluir org (nombre corto de la fuente) y fecha.
+5. RADAR: 4 titulares útiles o positivos de fuentes distintas. Breve y directo. Ninguno es un
+   incidente ni una alerta. Incluir org (nombre corto de la fuente), fecha y tono.
 
-6. IA_DIA: Tendencia o incidente relevante sobre IA en ciberseguridad.
-   3-4 líneas. Qué significa para cualquier persona de la empresa. URL del artículo fuente.
+6. IA_DIA: Un uso práctico, un avance o una herramienta de IA que le sirva o le interese a
+   cualquier persona de la empresa. NO un incidente ni un riesgo. 3-4 líneas. URL del artículo
+   fuente. tono: "positivo" o "util".
 
-7. ENLACES: 3 recursos:
-   - tipo "articulo": lectura recomendada
-   - tipo "video": vídeo educativo o demostrativo (YouTube u otro)
-   - tipo "quiz": herramienta interactiva, test o quiz de seguridad
-   Cada uno con descripcion (1 línea de por qué merece la pena) y fuente.
+7. ENLACES: 3 recursos de tipo "guia": guías prácticas o lecturas útiles de la lista de
+   artículos. Cada uno con descripcion (1 línea de por qué merece la pena) y fuente.
 
 8. INTRO (bienvenida integrada, es lo primero que se lee en la web y en el correo):
-   - Arranca con la identidad de NextTech (cita de cada primer miércoles con la actualidad
-     en IA y ciberseguridad) y sigue con "En esta edición #{EDITION_NUMBER}, {mes_actual}:"
+   - Arranca con la identidad de NextTech (cada mes, la actualidad en IA y ciberseguridad;
+     NO menciones el día de publicación ni «el primer miércoles») y sigue con "En esta edición #{EDITION_NUMBER}, {mes_actual}:"
      + un resumen propio de lo que trae ESTA edición (2-3 temas concretos de las secciones,
-     sin copiar sus titulares). Cierra con una frase que enganche.
+     sin copiar sus titulares). Empieza el resumen por lo positivo. Cierra con una frase que enganche.
    - Incluye el lema "Somos Nexters" en algún punto, pero NO en la primera frase.
-   - «Tú», sin ego («ahora puedes», no «hemos implementado»), sin rayas (— –), sin
+   - «Tú», sin ego («ahora puedes», no «hemos implementado»), sin rayas (— –), sin comillas
+     angulares, con «inteligencia artificial (IA)» la primera vez, sin
      "newsletter" y sin coletillas de ediciones anteriores.
    - Estructura DISTINTA de la bienvenida anterior (no repitas su arranque ni su cierre):
      {_bienvenida_anterior(EDITION_NUMBER)}
@@ -417,22 +444,22 @@ Responde ÚNICAMENTE con JSON válido con esta estructura exacta:
     "radar": "Elegí estos 4 porque..."
   }},
   "intro": "...",
-  "esto_paso": {{"titulo": "...", "texto": "...", "url": "...", "imagen": "ONE keyword from: cybersecurity, data-breach, hacker, network, server, cloud, code, ai, robot, phishing, privacy, energy, business, mobile, spain, technology", "fuente": "Nombre medio · Mes Año"}},
-  "caso_real": {{"titulo": "...", "texto": "...", "url": "...", "imagen": "ONE keyword from: cybersecurity, data-breach, hacker, network, server, cloud, code, ai, robot, phishing, privacy, energy, business, mobile, spain, technology", "fuente": "Nombre medio · Mes Año"}},
+  "esto_paso": {{"titulo": "...", "texto": "...", "url": "...", "tono": "positivo | util", "imagen": "ONE keyword from: cybersecurity, data-breach, hacker, network, server, cloud, code, ai, robot, phishing, privacy, energy, business, mobile, spain, technology", "fuente": "Nombre medio · Mes Año"}},
+  "caso_real": {{"titulo": "...", "texto": "... Qué hacer si ...: ...", "cierre_it": "Nuestro consejo: ... (o vacío)", "url": "...", "tono": "alerta", "imagen": "ONE keyword from: cybersecurity, data-breach, hacker, network, server, cloud, code, ai, robot, phishing, privacy, energy, business, mobile, spain, technology", "fuente": "Nombre medio · Mes Año"}},
   "consejo":   {{"titulo": "...", "texto": "...", "url": "...", "url_label": "Texto del enlace", "imagen": "ONE keyword from the same list", "fuente": "Nombre medio · Mes Año"}},
   "reto":      {{"titulo": "...", "texto": "...", "imagen": "ONE keyword from the same list", "fuente": "Departamento IT LOGNEXT · [mes] [año]"}},
   "privacidad": {{"titulo": "...", "texto": "<p>...</p><ul><li>...</li></ul><p>...</p>", "imagen": "ONE keyword from the same list (preferably privacy)"}},
-  "ia_dia":    {{"titulo": "...", "texto": "...", "url": "...", "imagen": "ONE keyword from the same list", "fuente": "Nombre medio · Mes Año"}},
+  "ia_dia":    {{"titulo": "...", "texto": "...", "url": "...", "tono": "positivo | util", "imagen": "ONE keyword from the same list", "fuente": "Nombre medio · Mes Año"}},
   "radar": [
-    {{"titulo": "...", "org": "...", "url": "...", "fecha": "..."}},
-    {{"titulo": "...", "org": "...", "url": "...", "fecha": "..."}},
-    {{"titulo": "...", "org": "...", "url": "...", "fecha": "..."}},
-    {{"titulo": "...", "org": "...", "url": "...", "fecha": "..."}}
+    {{"titulo": "...", "org": "...", "url": "...", "fecha": "...", "tono": "positivo | util"}},
+    {{"titulo": "...", "org": "...", "url": "...", "fecha": "...", "tono": "positivo | util"}},
+    {{"titulo": "...", "org": "...", "url": "...", "fecha": "...", "tono": "positivo | util"}},
+    {{"titulo": "...", "org": "...", "url": "...", "fecha": "...", "tono": "positivo | util"}}
   ],
   "enlaces": [
-    {{"tipo": "articulo", "titulo": "...", "descripcion": "...", "url": "...", "fuente": "..."}},
-    {{"tipo": "video",    "titulo": "...", "descripcion": "...", "url": "...", "fuente": "..."}},
-    {{"tipo": "quiz",     "titulo": "...", "descripcion": "...", "url": "...", "fuente": "..."}}
+    {{"tipo": "guia", "titulo": "...", "descripcion": "...", "url": "...", "fuente": "..."}},
+    {{"tipo": "guia", "titulo": "...", "descripcion": "...", "url": "...", "fuente": "..."}},
+    {{"tipo": "guia", "titulo": "...", "descripcion": "...", "url": "...", "fuente": "..."}}
   ]
 }}
 
@@ -480,10 +507,17 @@ ARTÍCULOS DISPONIBLES — {mes_actual}
     return content
 
 
-def verify_content(content: Dict, edition: str) -> List[str]:
+def _url_base(url: str) -> str:
+    """URL sin parámetros, ancla ni barra final, para comparar con la lista de artículos."""
+    return re.sub(r"[?#].*$", "", url.strip()).rstrip("/").lower()
+
+
+def verify_content(content: Dict, edition: str, articles: List[Dict] = None) -> List[str]:
     """
     Verifica criterios editoriales antes del envío.
     Devuelve lista de issues; lista vacía = todo OK.
+    Con `articles`, comprueba además que ninguna URL sea inventada: todas tienen
+    que salir de la lista de artículos que se le dio al modelo.
     """
     issues = []
     mes = mes_label(publication_date())
@@ -492,9 +526,18 @@ def verify_content(content: Dict, edition: str) -> List[str]:
     if len(subject) > 45:
         issues.append(f"Subject demasiado largo: {len(subject)} chars (máx 45)")
 
-    texto_esto = content.get("esto_paso", {}).get("texto", "")
-    if not any(c.isdigit() for c in texto_esto):
-        issues.append("esto_paso sin dato numérico — añadir cifra de impacto")
+    if articles is not None:
+        conocidas = {_url_base(a.get("url", "")) for a in articles[:MAX_ARTICULOS_PROMPT]}
+        for seccion, url in _enlaces_de(content):
+            if _url_base(url) not in conocidas:
+                issues.append(f"URL de {seccion} que no está en la lista de artículos (inventada): {url}")
+
+    for seccion in ("ia_dia", "esto_paso"):
+        if content.get(seccion, {}).get("tono") == "alerta":
+            issues.append(f"{seccion} marcada como alerta: la única alerta de la edición es caso_real")
+    alertas_radar = sum(1 for r in content.get("radar", []) if r.get("tono") == "alerta")
+    if alertas_radar:
+        issues.append(f"radar con {alertas_radar} titular(es) de alerta: el radar solo lleva piezas útiles o positivas")
 
     for seccion in ["esto_paso", "caso_real", "ia_dia"]:
         url = content.get(seccion, {}).get("url", "")
@@ -551,6 +594,18 @@ _RE_VOSOTROS = re.compile(
     r"\b(vosotr[oa]s|vuestr[oa]s?|os|habéis|tenéis|podéis|sabéis|queréis|sois|estáis)\b",
     re.IGNORECASE)
 _RE_ESTE_MES = re.compile(r"\b(este mes|esta semana)\b", re.IGNORECASE)
+# Enfoque editorial de dic-2026: titulares sin alarmismo, una sola alerta con su
+# «qué hacer», sin comillas angulares y bienvenida sin día de publicación.
+_RE_ALARMISTA = re.compile(
+    r"\b(alerta|alarma|p[aá]nico|caos|cat[aá]strofe|devastador[a]?|masiv[oa]s?|urgente|peligro|"
+    r"nadie est[aá] a salvo|sin que nadie|sin que ning[uú]n|millones de (?:afectados|v[ií]ctimas)|"
+    r"hackea\w*|arrasa\w*|siembra\w*)\b", re.IGNORECASE)
+_RE_QUE_HACER = re.compile(
+    r"qu[eé] (?:puedes )?hacer|si (?:usas|has recibido|tienes|utilizas)|te recomendamos|conviene|"
+    r"\b(?:revisa|cambia|actualiza|comprueba|activa|desactiva|avisa|no (?:abras|subas|compartas|instales))\b",
+    re.IGNORECASE)
+_RE_PRIMER_MIERCOLES = re.compile(r"primer mi[eé]rcoles", re.IGNORECASE)
+_PIEZAS_CON_TONO = ("ia_dia", "esto_paso", "caso_real")
 # Páginas de error servidas con HTTP 200 («soft 404»), como el quiz de INCIBE de la #07.
 _RE_PAGINA_ERROR = re.compile(
     r"<title[^>]*>[^<]*(página no encontrada|no se ha encontrado|page not found|not found|error 404|\b404\b)",
@@ -583,7 +638,7 @@ def _textos(obj, key=None):
 def _enlaces_de(content: Dict) -> List[tuple]:
     pares = []
     for seccion in ("ia_dia", "esto_paso", "caso_real", "consejo"):
-        url = content.get(seccion, {}).get("url", "")
+        url = content.get(seccion, {}).get("url") or ""
         if url.startswith("http"):
             pares.append((seccion, url))
     for i, item in enumerate(content.get("radar", []), 1):
@@ -692,6 +747,50 @@ def review_warnings(content: Dict) -> List[str]:
     if n > 1:
         avisos.append(f"«Este mes»/«esta semana» aparece {n} veces: déjalo como mucho en una sección")
 
+    avisos.extend(avisos_enfoque(content))
+    return avisos
+
+
+def avisos_enfoque(content: Dict) -> List[str]:
+    """Avisos del enfoque editorial (dic-2026). No hacen llamadas de red ni bloquean.
+
+    Cuenta las piezas con fuente (IA al día, Esto pasó, Amenaza del mes y los
+    cuatro titulares del radar) por el tono que declara el modelo, y revisa
+    titulares, comillas angulares y la bienvenida.
+    """
+    avisos = []
+
+    piezas = [(s, content.get(s, {})) for s in _PIEZAS_CON_TONO if content.get(s)]
+    piezas += [(f"radar {i}", r) for i, r in enumerate(content.get("radar", []), 1)]
+    alertas = [nombre for nombre, p in piezas if p.get("tono") == "alerta"]
+    sin_tono = [nombre for nombre, p in piezas if p.get("tono") not in ("positivo", "util", "alerta")]
+    buenas = len(piezas) - len(alertas) - len(sin_tono)
+    if len(alertas) > 1:
+        avisos.append(f"Enfoque: {len(alertas)} piezas de alerta ({', '.join(alertas)}); "
+                      "el máximo es una por edición")
+    if piezas and buenas * 3 < len(piezas) * 2:
+        avisos.append(f"Enfoque: solo {buenas} de {len(piezas)} piezas son útiles o positivas; "
+                      "el mínimo es dos de cada tres")
+    if sin_tono:
+        avisos.append(f"Enfoque: sin tono declarado en {', '.join(sin_tono)}; revísalas a mano")
+
+    for nombre, p in piezas:
+        m = _RE_ALARMISTA.search(p.get("titulo", ""))
+        if m:
+            avisos.append(f"Titular de {nombre} con tono alarmista («{m.group(0)}»): reescríbelo en neutro")
+
+    caso = content.get("caso_real", {})
+    if caso.get("texto") and not _RE_QUE_HACER.search(caso["texto"] + " " + caso.get("cierre_it", "")):
+        avisos.append("La alerta (Amenaza del mes) no dice qué hacer: añádelo a partir de la fuente")
+
+    con_angulares = sorted({clave for clave, texto in _textos(content) if "«" in texto or "»" in texto})
+    if con_angulares:
+        avisos.append(f"Comillas angulares en {', '.join(con_angulares)}: "
+                      "reescribe sin comillas o usa negrita")
+
+    if _RE_PRIMER_MIERCOLES.search(content.get("intro", "")):
+        avisos.append("La bienvenida menciona el primer miércoles: quítalo (la fecha puede cambiar)")
+
     return avisos
 
 
@@ -736,6 +835,16 @@ def _fuente_block(fuente: str) -> str:
         + fuente
         + "</div>"
     )
+
+
+def _cierre_it_block(texto: str) -> str:
+    """Cierre propio del Departamento de IT en la Amenaza del mes. Va después de la
+    línea de fuente para que no se lea como parte del artículo."""
+    if not texto or not texto.strip():
+        return ""
+    return ('<div class="card-text" data-i18n="caso-cierre" style="font-weight:600;'
+            'border-left:2px solid currentColor;padding-left:14px;margin-bottom:22px;">'
+            f'{texto.strip()}</div>')
 
 
 def _consejo_link_block(url: str, url_label: str) -> str:
@@ -869,7 +978,9 @@ def render_template(content: Dict, edition: str) -> str:
     for anchor, block in [
         ('<a href="{{IA_URL}}"',      _fuente_block(content.get("ia_dia",    {}).get("fuente", ""))),
         ('<a href="{{NOTICIA_URL}}"', _fuente_block(content.get("esto_paso", {}).get("fuente", ""))),
-        ('<a href="{{AMENAZA_URL}}"', _fuente_block(content.get("caso_real", {}).get("fuente", ""))),
+        ('<a href="{{AMENAZA_URL}}"', "\n      ".join(b for b in (
+            _fuente_block(content.get("caso_real", {}).get("fuente", "")),
+            _cierre_it_block(content.get("caso_real", {}).get("cierre_it", ""))) if b)),
     ]:
         if block:
             html = html.replace(anchor, block + "\n      " + anchor)
@@ -939,14 +1050,14 @@ def generate(articles: List[Dict], warnings: List[str] = None) -> tuple:
     """Función principal: devuelve (web_html, content) para web y email."""
     content = select_and_draft(articles, warnings=warnings)
 
-    issues = verify_content(content, EDITION_NUMBER)
+    issues = verify_content(content, EDITION_NUMBER, articles)
     if issues:
         print(f"\n  ⚠️  {len(issues)} issue(s) editorial(es) detectado(s):")
         for issue in issues:
             print(f"     • {issue}")
         print("  ↩️  Regenerando con correcciones...\n")
         content = select_and_draft(articles, warnings=warnings)
-        issues_retry = verify_content(content, EDITION_NUMBER)
+        issues_retry = verify_content(content, EDITION_NUMBER, articles)
         if issues_retry:
             print(f"  ⚠️  Tras reintento quedan {len(issues_retry)} issue(s) — continuando con advertencia")
             for issue in issues_retry:
@@ -961,6 +1072,13 @@ def generate(articles: List[Dict], warnings: List[str] = None) -> tuple:
     except Exception as e:  # noqa: BLE001: los avisos nunca abortan la generación
         avisos = [f"No se pudieron comprobar los enlaces ni los criterios ({type(e).__name__}: {e}); "
                   "revísalos a mano"]
+    print("  🔎 Verificando cada dato contra el artículo enlazado...")
+    try:
+        from verificador import verificar_fuentes
+        avisos.extend(verificar_fuentes(content))
+    except Exception as e:  # noqa: BLE001: la verificación nunca aborta la generación
+        avisos.append("Fidelidad: no se pudo verificar el contenido contra las fuentes "
+                      f"({type(e).__name__}); lee cada artículo antes de aprobar")
     for fuente in FUENTES_SIN_ARTICULOS:
         avisos.append(f"Fuente sin artículos en esta generación. {fuente}")
     nextstep = nextstep_content(EDITION_NUMBER)

@@ -42,8 +42,9 @@ def post_microsoft(que: str, url: str, **kwargs):
         raise SystemExit(1)
 
 _RADAR_DOT_COLORS = ["#FA3C0F", "#FFFA96", "#3CE6E6", "#C896FF"]
-_TIPO_LABELS      = {"articulo": "ARTÍCULO", "video": "VÍDEO", "quiz": "QUIZ"}
-_TIPO_COLORS      = {"articulo": "#FA3C0F", "video": "#3CE6E6", "quiz": "#FFFA96"}
+_DIAS_ES          = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+_TIPO_LABELS      = {"guia": "GUÍA", "articulo": "ARTÍCULO", "video": "VÍDEO", "quiz": "QUIZ"}
+_TIPO_COLORS      = {"guia": "#C896FF", "articulo": "#FA3C0F", "video": "#3CE6E6", "quiz": "#FFFA96"}
 
 
 def respuesta_ok(response, que: str, esperado: int, json_esperado: bool = False) -> bool:
@@ -139,6 +140,12 @@ def _build_avisos_html(avisos: list) -> str:
     )
 
 
+def _caso_texto(caso: dict) -> str:
+    """Texto de la alerta con el cierre propio de IT, si lo hay, en párrafo aparte."""
+    texto, cierre = caso.get("texto", ""), (caso.get("cierre_it") or "").strip()
+    return f"{texto}<br><br><strong>{cierre}</strong>" if cierre else texto
+
+
 def build_email_html(content: dict, edition: str, web_url: str, timestamp: str) -> str:
     """Carga email_template.html y sustituye todos los [[PLACEHOLDERS]]."""
     template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "email_template.html")
@@ -156,6 +163,7 @@ def build_email_html(content: dict, edition: str, web_url: str, timestamp: str) 
         "[[MES_UPPER]]":      mes_upper,
         "[[YEAR]]":           str(pub.year),
         "[[TIMESTAMP]]":      timestamp,
+        "[[PUBLICACION]]":    f"{_DIAS_ES[pub.weekday()]} {pub.day} de {mes.split()[0].lower()} de {pub.year}",
         "[[WEB_URL]]":        web_url,
         "[[PREHEADER]]":      "IA, ciberseguridad y el reto del mes — todo lo que necesitas saber",
         "[[INTRO]]":          content.get("intro", ""),
@@ -166,7 +174,7 @@ def build_email_html(content: dict, edition: str, web_url: str, timestamp: str) 
         "[[ESTO_TEXTO]]":     content.get("esto_paso", {}).get("texto",  ""),
         "[[ESTO_URL]]":       content.get("esto_paso", {}).get("url",    "#"),
         "[[CASO_TITULO]]":    content.get("caso_real", {}).get("titulo", ""),
-        "[[CASO_TEXTO]]":     content.get("caso_real", {}).get("texto",  ""),
+        "[[CASO_TEXTO]]":     _caso_texto(content.get("caso_real", {})),
         "[[CASO_URL]]":       content.get("caso_real", {}).get("url",    "#"),
         "[[CONSEJO_TITULO]]": content.get("consejo",   {}).get("titulo", ""),
         "[[CONSEJO_TEXTO]]":  content.get("consejo",   {}).get("texto",  ""),
@@ -187,7 +195,7 @@ def send_draft(content: dict) -> bool:
     """
     Construye el email con email_template.html y lo envía a los revisores.
     REVIEWER_EMAIL puede contener múltiples direcciones separadas por comas.
-    Workflow: revisores aprueban → envío manual a los Nexters el primer miércoles.
+    Workflow: revisores aprueban → envío manual a los Nexters el día de publicación.
     """
     token = get_access_token()
     ts    = datetime.now().strftime("%d/%m/%Y a las %H:%M")
@@ -223,7 +231,7 @@ def send_draft(content: dict) -> bool:
     if respuesta_ok(response, "Graph sendMail (borrador)", 202):
         print(f"  ✅ Borrador enviado a: {', '.join(reviewer_list)}")
         print(f"  🌐 Versión web: {WEB_URL}")
-        print(f"  📅 Publicación: primer miércoles del mes — envío final es MANUAL")
+        print("  📅 El envío final a la organización es MANUAL")
         return True
     else:
         return False
