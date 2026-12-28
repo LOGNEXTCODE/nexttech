@@ -137,6 +137,14 @@ NEGATIVE_KEYWORDS = [
 ]
 
 
+# Los clientes se buscan como PALABRA ENTERA. Buscados como subcadena, «rsi»
+# coincidía con «versión»/«versiones» y «zara» con «Zaragoza»: el filtro
+# descartaba casi todos los avisos de vulnerabilidades en español (8 de los 8
+# de INCIBE el 28-dic-2026).
+_RE_CLIENTE = re.compile(
+    r"(?<!\w)(?:" + "|".join(re.escape(c) for c in PROTECTED_CLIENTS) + r")(?!\w)")
+
+
 def fetch_articles(max_per_source: int = 10) -> List[Dict]:
     """
     Descarga artículos de todas las fuentes RSS.
@@ -228,7 +236,7 @@ def filter_articles(articles: list) -> list:
                 article.get('summary', '')).lower()
 
         # Regla 1: cliente protegido + keyword negativo → descartar
-        client_mentioned = any(client in text for client in PROTECTED_CLIENTS)
+        client_mentioned = bool(_RE_CLIENTE.search(text))
         negative_mentioned = any(kw in text for kw in NEGATIVE_KEYWORDS)
 
         if client_mentioned and negative_mentioned:
