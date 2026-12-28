@@ -148,7 +148,8 @@ def main() -> None:
         "fr": {},
     }
 
-    client = anthropic.Anthropic()
+    # Límite por llamada (por defecto la librería espera 10 minutos y reintenta dos veces).
+    client = anthropic.Anthropic(timeout=240, max_retries=1)
 
     for lang in ("en", "fr"):
         lang_name = {"en": "English", "fr": "French"}[lang]

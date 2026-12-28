@@ -4,6 +4,7 @@ Extrae noticias de ciberseguridad y tecnología desde feeds RSS oficiales.
 """
 
 import re
+import threading
 import feedparser
 import requests
 from datetime import datetime, timedelta
@@ -12,9 +13,11 @@ from typing import List, Dict
 # ─── FUENTES RSS ───────────────────────────────────────────────────────────────
 SOURCES = [
     # Prioridad alta: fuentes oficiales españolas
+    # INCIBE retiró el feed general (incibe.es/feed → 404). Este es el de avisos
+    # de seguridad de INCIBE-CERT, el que anuncia la propia web (dic-2026).
     {
         "name": "INCIBE",
-        "url": "https://www.incibe.es/feed",
+        "url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed",
         "category": "seguridad",
         "priority": 1,
     },
@@ -58,13 +61,61 @@ SOURCES = [
     },
     {
         "name": "El Mundo Tecnología",
-        "url": "https://e00-elmundo.uecdn.es/elmundo/rss/tecnologia.xml",
+        "url": "https://e00-elmundo.uecdn.es/rss/tecnologia.xml",
         "category": "tecnologia",
         "priority": 2,
     },
 ]
 
 DAYS_LOOKBACK = 35
+
+# Límites de tiempo por fuente. feedparser.parse(url) descarga sin límite alguno
+# y una fuente que no responde dejaba el proceso colgado, así que la descarga la
+# hace requests con estos topes y feedparser solo interpreta el contenido.
+FEED_TIMEOUT     = (10, 20)   # segundos: conexión, espera entre datos
+FEED_MAX_SECONDS = 45         # tope total por fuente
+_FEED_UA = {"User-Agent": "Mozilla/5.0 (compatible; NextTech/1.0; +https://nexttech.lognext.com)"}
+
+# Fuentes que no han dado ningún artículo en esta ejecución, con el motivo.
+# generator.py las añade a los avisos del correo de revisión.
+FUENTES_SIN_ARTICULOS: List[str] = []
+
+
+def con_limite(segundos: float, funcion, *args, **kwargs):
+    """Ejecuta funcion(*args, **kwargs) con un tope de tiempo de reloj.
+
+    Devuelve su resultado o relanza su excepción; si no ha terminado a los
+    `segundos`, lanza TimeoutError y deja de esperarla.
+
+    El `timeout` de requests solo limita la espera entre un dato y el siguiente:
+    un servidor que envía la respuesta con cuentagotas no lo dispara nunca y la
+    descarga no termina. Este tope sí lo corta. La tarea abandonada queda en un
+    hilo secundario que muere al acabar el proceso.
+    """
+    caja = {}
+
+    def tarea():
+        try:
+            caja["resultado"] = funcion(*args, **kwargs)
+        except BaseException as e:  # noqa: BLE001: se relanza en el hilo principal
+            caja["error"] = e
+
+    hilo = threading.Thread(target=tarea, daemon=True)
+    hilo.start()
+    hilo.join(segundos)
+    if hilo.is_alive():
+        raise TimeoutError(f"sin terminar a los {segundos} s")
+    if "error" in caja:
+        raise caja["error"]
+    return caja["resultado"]
+
+
+def _descargar_feed(url: str) -> bytes:
+    """Contenido de un feed. Lanza una excepción si responde con error."""
+    r = requests.get(url, headers=_FEED_UA, timeout=FEED_TIMEOUT)
+    r.raise_for_status()
+    return r.content
+
 
 PROTECTED_CLIENTS = [
     "atradius", "axa", "bnp", "cetelem", "europassistance",
@@ -94,11 +145,12 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
     """
     cutoff = datetime.now() - timedelta(days=DAYS_LOOKBACK)
     articles = []
+    FUENTES_SIN_ARTICULOS.clear()
 
     for source in SOURCES:
         print(f"  📡 Leyendo: {source['name']}...")
         try:
-            feed = feedparser.parse(source["url"])
+            feed = feedparser.parse(con_limite(FEED_MAX_SECONDS, _descargar_feed, source["url"]))
             count = 0
 
             for entry in feed.entries:
@@ -135,9 +187,24 @@ def fetch_articles(max_per_source: int = 10) -> List[Dict]:
                 })
                 count += 1
 
+            if count == 0:
+                motivo = (f"sin artículos de los últimos {DAYS_LOOKBACK} días "
+                          f"({len(feed.entries)} entradas en el feed)")
+                print(f"  ⚠️  {source['name']}: {motivo}")
+                FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
+
+        except (requests.Timeout, TimeoutError):
+            motivo = "no responde a tiempo (límite de tiempo superado)"
+            print(f"  ⏱️  {source['name']}: {motivo}. Se omite esta fuente.")
+            FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
+        except requests.HTTPError as e:
+            motivo = f"el feed responde HTTP {e.response.status_code}; revisa su dirección en scraper.py"
+            print(f"  ⚠️  {source['name']}: {motivo}")
+            FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
         except Exception as e:
-            print(f"  ⚠️  Error en {source['name']}: {e}")
-            continue
+            motivo = f"error al leer el feed ({type(e).__name__})"
+            print(f"  ⚠️  {source['name']}: {motivo}: {e}")
+            FUENTES_SIN_ARTICULOS.append(f"{source['name']}: {motivo}")
 
     articles.sort(
         key=lambda x: (x["priority"], -(x["date_raw"].timestamp() if x["date_raw"] else 0))

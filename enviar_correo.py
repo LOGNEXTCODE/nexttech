@@ -11,9 +11,8 @@ import io
 import os
 import re
 import sys
-import requests
 
-from mailer import get_access_token, respuesta_ok, SENDER_EMAIL
+from mailer import get_access_token, post_microsoft, respuesta_ok, SENDER_EMAIL
 
 
 def main():
@@ -43,7 +42,8 @@ def main():
         },
         "saveToSentItems": "false",
     }
-    r = requests.post(
+    r = post_microsoft(
+        "Graph sendMail (correo)",
         f"https://graph.microsoft.com/v1.0/users/{SENDER_EMAIL}/sendMail",
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         json=payload,

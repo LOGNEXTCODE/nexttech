@@ -13,10 +13,19 @@ from html.parser import HTMLParser
 from typing import List, Dict, Set, Optional
 
 from pubdate import publication_date, mes_label
+from scraper import FUENTES_SIN_ARTICULOS, con_limite
 
 # ─── CONFIGURACIÓN ─────────────────────────────────────────────────────────────
 ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
 EDITION_NUMBER    = os.environ.get("EDITION_NUMBER", "01")
+
+# Límites de tiempo. Por defecto la librería de Anthropic espera 10 minutos y
+# reintenta dos veces: una llamada colgada agotaba el tiempo del job sin dejar
+# rastro en el log. Una generación normal tarda alrededor de un minuto.
+CLAUDE_TIMEOUT     = 180   # segundos por intento
+CLAUDE_MAX_RETRIES = 1     # reintentos de la librería (red, 429, 5xx)
+LINK_TIMEOUT       = (10, 15)   # segundos: conexión, espera entre datos
+LINK_MAX_SECONDS   = 25         # tope total por enlace
 
 FORBIDDEN_WORDS = [
     "disruptivo", "disrupción", "ecosistema", "sinergia",
@@ -243,7 +252,8 @@ def select_and_draft(articles: List[Dict], warnings: List[str] = None) -> Dict:
       Fase 2 — Redacción: escribe el contenido con restricciones editoriales explícitas.
     Devuelve dict con todas las secciones + campo 'razonamiento'.
     """
-    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY,
+                                 timeout=CLAUDE_TIMEOUT, max_retries=CLAUDE_MAX_RETRIES)
 
     articles_text = "\n\n".join([
         f"[{i+1}] FUENTE: {a['source']} | CATEGORÍA: {a['category']}\n"
@@ -433,11 +443,24 @@ ARTÍCULOS DISPONIBLES — {mes_actual}
 """
 
     print("  🤖 Llamando a Claude API (selección razonada + redacción)...")
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=4000,
-        messages=[{"role": "user", "content": prompt}]
-    )
+    try:
+        message = client.messages.create(
+            model="claude-sonnet-4-6",
+            max_tokens=4000,
+            messages=[{"role": "user", "content": prompt}]
+        )
+    except anthropic.APITimeoutError:
+        print(f"::error::Claude API no respondió en {CLAUDE_TIMEOUT} s "
+              f"(tras {CLAUDE_MAX_RETRIES + 1} intentos). Se aborta la generación.")
+        raise
+    except anthropic.APIStatusError as e:
+        # 401/403 = clave inválida o sin permiso; 400 con «credit balance» = sin saldo;
+        # 404 = modelo retirado; 429 = límite de uso. El mensaje no contiene la clave.
+        print(f"::error::Claude API respondió HTTP {e.status_code}: {str(e)[:300]}")
+        raise
+    except anthropic.APIConnectionError as e:
+        print(f"::error::No se pudo conectar con Claude API ({type(e).__name__}).")
+        raise
 
     raw = message.content[0].text.strip()
     if raw.startswith("```"):
@@ -602,9 +625,19 @@ def _texto_visible(html: str) -> str:
 
 def _comprobar_enlace(url: str, patrocinio: bool = False) -> Optional[str]:
     """None si el enlace responde bien; si no, el motivo del aviso.
-    Con patrocinio=True avisa también si la página parece contenido patrocinado."""
+    Con patrocinio=True avisa también si la página parece contenido patrocinado.
+    Nunca tarda más de LINK_MAX_SECONDS: pasado ese tope, lo da por no comprobado."""
     try:
-        r = requests.get(url, headers=_LINK_UA, timeout=15, allow_redirects=True, stream=True)
+        return con_limite(LINK_MAX_SECONDS, _comprobar_enlace_sin_tope, url, patrocinio)
+    except TimeoutError:
+        print(f"  ⏱️  Enlace sin comprobar: no terminó de descargarse en {LINK_MAX_SECONDS} s: {url}")
+        return (f"no se pudo comprobar (tarda más de {LINK_MAX_SECONDS} s en descargarse); "
+                "ábrelo en el navegador")
+
+
+def _comprobar_enlace_sin_tope(url: str, patrocinio: bool = False) -> Optional[str]:
+    try:
+        r = requests.get(url, headers=_LINK_UA, timeout=LINK_TIMEOUT, allow_redirects=True, stream=True)
         try:
             if r.status_code in (404, 410):
                 return f"roto (HTTP {r.status_code})"
@@ -928,6 +961,8 @@ def generate(articles: List[Dict], warnings: List[str] = None) -> tuple:
     except Exception as e:  # noqa: BLE001: los avisos nunca abortan la generación
         avisos = [f"No se pudieron comprobar los enlaces ni los criterios ({type(e).__name__}: {e}); "
                   "revísalos a mano"]
+    for fuente in FUENTES_SIN_ARTICULOS:
+        avisos.append(f"Fuente sin artículos en esta generación. {fuente}")
     nextstep = nextstep_content(EDITION_NUMBER)
     if nextstep is None:
         avisos.append(f"NextStep sin texto (falta nextstep/{EDITION_NUMBER}.json): la sección no se muestra")
