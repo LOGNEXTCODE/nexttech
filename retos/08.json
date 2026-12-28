@@ -1,0 +1,775 @@
+{
+  "edicion": "08",
+  "motor": "v1",
+  "nota": "Escenarios ficticios. Los dominios terminan en .example (reservado: no existe) y el QR no codifica ninguna dirección.",
+  "situaciones": [
+    {
+      "id": "qr-rrhh",
+      "canal": "correo",
+      "tipo": "fraude",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "b",
+      "bloques": [
+        {
+          "k": "de",
+          "tipo": "remitente",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "para",
+          "tipo": "para",
+          "zona": "cabecera"
+        },
+        {
+          "k": "asunto",
+          "tipo": "asunto",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "p1",
+          "tipo": "p"
+        },
+        {
+          "k": "qr",
+          "tipo": "qr",
+          "senal": true
+        },
+        {
+          "k": "p2",
+          "tipo": "p",
+          "senal": true
+        },
+        {
+          "k": "firma",
+          "tipo": "firma",
+          "senal": true
+        }
+      ]
+    },
+    {
+      "id": "codigo-soporte",
+      "canal": "chat",
+      "tipo": "fraude",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "b",
+      "bloques": [
+        {
+          "k": "aviso",
+          "tipo": "aviso",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "contacto",
+          "tipo": "contacto",
+          "zona": "cabecera"
+        },
+        {
+          "k": "m1",
+          "tipo": "msg",
+          "senal": true
+        },
+        {
+          "k": "m2",
+          "tipo": "msg",
+          "senal": true
+        },
+        {
+          "k": "m3",
+          "tipo": "msg",
+          "senal": true
+        }
+      ]
+    },
+    {
+      "id": "aviso-inesperado",
+      "canal": "movil",
+      "tipo": "fraude",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "b",
+      "bloques": [
+        {
+          "k": "hora",
+          "tipo": "hora",
+          "zona": "estado",
+          "senal": true
+        },
+        {
+          "k": "contador",
+          "tipo": "contador",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "titulo",
+          "tipo": "p",
+          "senal": true
+        },
+        {
+          "k": "app",
+          "tipo": "dato"
+        },
+        {
+          "k": "lugar",
+          "tipo": "dato",
+          "senal": true
+        },
+        {
+          "k": "botones",
+          "tipo": "botones"
+        }
+      ]
+    },
+    {
+      "id": "acta-reunion",
+      "canal": "correo",
+      "tipo": "fiable",
+      "opciones": [
+        "a",
+        "b",
+        "c"
+      ],
+      "correcta": "a",
+      "bloques": [
+        {
+          "k": "de",
+          "tipo": "remitente",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "para",
+          "tipo": "para",
+          "zona": "cabecera"
+        },
+        {
+          "k": "asunto",
+          "tipo": "asunto",
+          "zona": "cabecera",
+          "senal": true
+        },
+        {
+          "k": "p1",
+          "tipo": "p",
+          "senal": true
+        },
+        {
+          "k": "archivo",
+          "tipo": "archivo",
+          "senal": true
+        },
+        {
+          "k": "firma",
+          "tipo": "firma"
+        }
+      ]
+    }
+  ],
+  "textos": {
+    "es": {
+      "qr-rrhh": {
+        "titulo": "Un código QR de «Recursos Humanos»",
+        "contexto": "Trabajas en una empresa cuyo dominio de correo es tu-empresa.example. A media mañana te llega este mensaje.",
+        "bloques": {
+          "de": {
+            "texto": "Recursos Humanos",
+            "sub": "rrhh@firma-documentos.example",
+            "nota": "El nombre dice «Recursos Humanos», pero la dirección no es la de tu empresa. El nombre lo escribe quien envía; la dirección es lo que cuenta."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Acción requerida: firma la política de vacaciones de 2027 antes del viernes",
+            "nota": "«Acción requerida» y un plazo corto: la prisa busca que actúes sin comprobar nada."
+          },
+          "p1": {
+            "texto": "Hola: Hemos actualizado la política de vacaciones para 2027."
+          },
+          "qr": {
+            "texto": "Escanea el código con tu móvil para firmar",
+            "nota": "Un código QR es un enlace que no puedes leer antes de abrirlo. Además te saca del ordenador del trabajo y te lleva al móvil."
+          },
+          "p2": {
+            "texto": "Si no firmas antes del viernes, perderás los días pendientes de 2026.",
+            "nota": "Te amenaza con perder algo si no actúas ya. Un trámite real no se comunica así."
+          },
+          "firma": {
+            "texto": "Departamento de Recursos Humanos",
+            "nota": "Ni tu nombre en el saludo ni el de una persona en la firma: es un mensaje genérico, enviado a muchos."
+          }
+        },
+        "pregunta": "¿Qué haces con este correo?",
+        "opciones": {
+          "a": {
+            "texto": "Escaneo el código: viene de Recursos Humanos y hay un plazo.",
+            "porque": "El nombre del remitente no prueba nada, y el plazo está puesto para que no lo compruebes."
+          },
+          "b": {
+            "texto": "No escaneo el código y aviso al Departamento de IT.",
+            "porque": "No abres un enlace que no puedes ver y ayudas a que el resto no caiga."
+          },
+          "c": {
+            "texto": "Lo reenvío a mis compañeros para preguntar si también les ha llegado.",
+            "porque": "Con buena intención, repartes el fraude a más gente. Mejor avisar a IT."
+          }
+        },
+        "pista": "Fíjate en la dirección completa del remitente y en qué te pide hacer con el móvil.",
+        "aprende": "La dirección no es de tu empresa, mete prisa, amenaza con una pérdida y esconde el destino detrás de un código QR. Si de verdad hay algo que firmar, lo encontrarás entrando tú por el canal de siempre.",
+        "habito": "Un código QR es un enlace que no puedes leer: si llega por correo y con prisa, no lo escanees."
+      },
+      "codigo-soporte": {
+        "titulo": "«Soporte» te pide un código",
+        "contexto": "Estás trabajando y se abre este chat en Teams. No has pedido ayuda a nadie.",
+        "bloques": {
+          "aviso": {
+            "texto": "Esta persona no pertenece a tu organización.",
+            "nota": "Teams te avisa de que quien escribe es de fuera. El soporte de tu empresa no escribe desde una cuenta externa."
+          },
+          "contacto": {
+            "texto": "Soporte Técnico",
+            "nota": "Cualquiera puede ponerse «Soporte Técnico» como nombre. Por sí solo no dice nada."
+          },
+          "m1": {
+            "sub": "09:12",
+            "texto": "Hola, soy Marcos, de Soporte. Estamos migrando tu cuenta y hemos detectado un error.",
+            "nota": "Te contactan por un problema que tú no has comunicado. El soporte suele responder a una petición tuya, no al revés."
+          },
+          "m2": {
+            "sub": "09:12",
+            "texto": "Te va a llegar ahora un código de 6 cifras al móvil. Pásamelo por aquí para terminar la verificación.",
+            "nota": "La señal más clara. Un código de verificación sirve para demostrar que eres tú: quien te lo pide quiere entrar en tu cuenta."
+          },
+          "m3": {
+            "sub": "09:13",
+            "texto": "Es urgente: si no lo hacemos ya, tu cuenta quedará bloqueada hasta mañana.",
+            "nota": "Urgencia y amenaza de bloqueo, para que respondas antes de pensar."
+          }
+        },
+        "pregunta": "¿Qué respondes?",
+        "opciones": {
+          "a": {
+            "texto": "Le paso el código: así terminamos antes.",
+            "porque": "Con ese código, quien está al otro lado entra en tu cuenta como si fueras tú."
+          },
+          "b": {
+            "texto": "No comparto el código y aviso a IT por el canal de siempre.",
+            "porque": "El código es solo para ti, y IT puede comprobar si alguien está intentando entrar."
+          },
+          "c": {
+            "texto": "Le pido que me confirme por este mismo chat que es de Soporte.",
+            "porque": "Quien te engaña también te lo confirmará. Para comprobar una identidad hace falta otro canal."
+          }
+        },
+        "pista": "Piensa para qué sirve un código de verificación y quién debería verlo.",
+        "aprende": "Nadie de soporte necesita que le dictes un código de verificación. Si alguien te lo pide, por el canal que sea, lo que está haciendo es intentar entrar en tu cuenta.",
+        "habito": "Los códigos de verificación son solo para ti: no se dictan, no se reenvían y no se escriben en un chat."
+      },
+      "aviso-inesperado": {
+        "titulo": "Un aviso de inicio de sesión que no esperabas",
+        "contexto": "Estás en casa, cenando. No has abierto ninguna aplicación del trabajo y el móvil vibra por tercera vez en dos minutos.",
+        "bloques": {
+          "hora": {
+            "texto": "22:47",
+            "nota": "A esta hora no estás trabajando ni has intentado entrar en nada."
+          },
+          "contador": {
+            "texto": "Aplicación de verificación · 3 avisos",
+            "nota": "Tres avisos seguidos. Insistir hasta que apruebes por cansancio es una táctica conocida."
+          },
+          "titulo": {
+            "texto": "¿Estás intentando iniciar sesión?",
+            "nota": "La respuesta es no. Si el aviso aparece sin que tú hayas hecho nada, lo ha provocado otra persona."
+          },
+          "app": {
+            "sub": "Aplicación",
+            "texto": "Outlook"
+          },
+          "lugar": {
+            "sub": "Ubicación aproximada",
+            "texto": "Lagos, Nigeria",
+            "nota": "Un lugar en el que no estás. Alguien está probando tu contraseña desde allí."
+          },
+          "botones": {
+            "texto": "Aprobar|Denegar",
+            "nota": "Aprobar da acceso a quien lo está intentando. Denegar lo corta."
+          }
+        },
+        "pregunta": "¿Qué haces con el aviso?",
+        "opciones": {
+          "a": {
+            "texto": "Apruebo, para que dejen de llegar avisos.",
+            "porque": "Es justo lo que se busca con la insistencia: al aprobar, das acceso a tu cuenta."
+          },
+          "b": {
+            "texto": "Deniego y aviso a IT: alguien puede tener mi contraseña.",
+            "porque": "Cortas el intento y permites que IT revise los accesos. Después, cambia la contraseña desde un dispositivo de confianza."
+          },
+          "c": {
+            "texto": "No toco nada y lo miro mañana.",
+            "porque": "Mejor que aprobar, pero el aviso significa que alguien ya tiene tu contraseña. Conviene avisar cuanto antes."
+          }
+        },
+        "pista": "Pregúntate quién ha provocado el aviso, si no has sido tú.",
+        "aprende": "Si te llega una petición de acceso que no has iniciado, alguien ha escrito ya tu contraseña. El segundo paso ha hecho su trabajo: ahora te toca denegar, avisar y cambiar la contraseña.",
+        "habito": "Si no has sido tú, deniega y avisa. Aprobar un aviso que no esperas nunca es la forma de que pare."
+      },
+      "acta-reunion": {
+        "titulo": "Una compañera te comparte un archivo",
+        "contexto": "Ayer, en la reunión de equipo, Lucía quedó en enviarte el acta. Hoy recibes este correo.",
+        "bloques": {
+          "de": {
+            "texto": "Lucía Ortega",
+            "sub": "lucia.ortega@tu-empresa.example",
+            "nota": "La dirección es la de tu empresa y Lucía es una persona con la que trabajas."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Acta de la reunión de ayer",
+            "nota": "Es justo lo que esperabas recibir: lo acordaste ayer con ella."
+          },
+          "p1": {
+            "texto": "Hola: Como quedamos ayer, te comparto el acta de la reunión. Échale un vistazo cuando puedas y dime si falta algo.",
+            "nota": "Sin prisas ni amenazas, y no te pide contraseñas, códigos ni pagos."
+          },
+          "archivo": {
+            "texto": "Acta_reunion_equipo.docx",
+            "sub": "SharePoint de tu empresa",
+            "nota": "El archivo está en el espacio de trabajo que usas a diario, no en un sitio desconocido."
+          },
+          "firma": {
+            "texto": "Gracias, Lucía"
+          }
+        },
+        "pregunta": "¿Qué haces con este correo?",
+        "opciones": {
+          "a": {
+            "texto": "Es fiable: lo esperaba, y el remitente y el sitio del archivo son los de siempre.",
+            "porque": "Has comprobado lo que importa y todo encaja. Reconocer lo fiable también es parte del hábito."
+          },
+          "b": {
+            "texto": "Lo borro: cualquier correo con un enlace es sospechoso.",
+            "porque": "Si desconfías de todo, dejas de trabajar. Lo útil es mirar las señales, y aquí todas son buenas."
+          },
+          "c": {
+            "texto": "Lo denuncio como phishing, por si acaso.",
+            "porque": "Una falsa alarma quita tiempo a quien revisa los avisos de verdad. Aquí no hay ninguna señal de alerta."
+          }
+        },
+        "pista": "No todo lo que llega es un engaño. Repasa remitente, contexto, tono y dónde está el archivo.",
+        "aprende": "Remitente conocido y con la dirección de tu empresa, un mensaje que esperabas, ningún apremio y un archivo en el sitio habitual. Si un día ese archivo te pidiera la contraseña en una página extraña, para y pregunta.",
+        "habito": "Desconfiar de todo no es el objetivo: mira remitente, contexto, tono y destino, y decide con calma."
+      }
+    },
+    "en": {
+      "qr-rrhh": {
+        "titulo": "A QR Code From “Human Resources”",
+        "contexto": "You work at a company whose email domain is tu-empresa.example. Mid-morning, this message arrives.",
+        "bloques": {
+          "de": {
+            "texto": "Human Resources",
+            "sub": "rrhh@firma-documentos.example",
+            "nota": "The name says “Human Resources”, but the address is not your company’s. The sender writes the name; the address is what counts."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Action required: sign the 2027 holiday policy before Friday",
+            "nota": "“Action required” and a short deadline: the rush is there so that you act without checking anything."
+          },
+          "p1": {
+            "texto": "Hello: We have updated the holiday policy for 2027."
+          },
+          "qr": {
+            "texto": "Scan the code with your phone to sign",
+            "nota": "A QR code is a link you cannot read before opening it. It also takes you off your work computer and onto your phone."
+          },
+          "p2": {
+            "texto": "If you do not sign before Friday, you will lose your remaining days from 2026.",
+            "nota": "It threatens you with losing something unless you act now. A real procedure is not announced like this."
+          },
+          "firma": {
+            "texto": "Human Resources Department",
+            "nota": "Your name is not in the greeting and no person’s name is in the signature: it is a generic message, sent to many people."
+          }
+        },
+        "pregunta": "What do you do with this email?",
+        "opciones": {
+          "a": {
+            "texto": "I scan the code: it comes from Human Resources and there is a deadline.",
+            "porque": "The sender’s name proves nothing, and the deadline is there so that you do not check."
+          },
+          "b": {
+            "texto": "I do not scan the code and I tell the IT Department.",
+            "porque": "You do not open a link you cannot see, and you help everyone else avoid it."
+          },
+          "c": {
+            "texto": "I forward it to my colleagues to ask whether they received it too.",
+            "porque": "With good intentions, you spread the fraud to more people. Better to tell IT."
+          }
+        },
+        "pista": "Look at the sender’s full address and at what it asks you to do with your phone.",
+        "aprende": "The address is not your company’s, it rushes you, it threatens a loss and it hides the destination behind a QR code. If there really is something to sign, you will find it by going in yourself through the usual channel.",
+        "habito": "A QR code is a link you cannot read: if it arrives by email and in a hurry, do not scan it."
+      },
+      "codigo-soporte": {
+        "titulo": "“Support” Asks You for a Code",
+        "contexto": "You are working and this chat opens in Teams. You have not asked anyone for help.",
+        "bloques": {
+          "aviso": {
+            "texto": "This person is not part of your organisation.",
+            "nota": "Teams warns you that the person writing is from outside. Your company’s support does not write from an external account."
+          },
+          "contacto": {
+            "texto": "Technical Support",
+            "nota": "Anyone can use “Technical Support” as a name. On its own it tells you nothing."
+          },
+          "m1": {
+            "sub": "09:12",
+            "texto": "Hi, I’m Marcos, from Support. We are migrating your account and we have detected an error.",
+            "nota": "They contact you about a problem you have not reported. Support usually answers a request from you, not the other way round."
+          },
+          "m2": {
+            "sub": "09:12",
+            "texto": "A 6-digit code will reach your phone now. Send it to me here to finish the verification.",
+            "nota": "The clearest sign. A verification code is there to prove it is you: whoever asks for it wants to get into your account."
+          },
+          "m3": {
+            "sub": "09:13",
+            "texto": "It is urgent: if we do not do it now, your account will be locked until tomorrow.",
+            "nota": "Urgency and a threat of lockout, so that you reply before thinking."
+          }
+        },
+        "pregunta": "What do you reply?",
+        "opciones": {
+          "a": {
+            "texto": "I send the code: that way we finish sooner.",
+            "porque": "With that code, whoever is at the other end gets into your account as if they were you."
+          },
+          "b": {
+            "texto": "I do not share the code and I tell IT through the usual channel.",
+            "porque": "The code is only for you, and IT can check whether someone is trying to get in."
+          },
+          "c": {
+            "texto": "I ask them to confirm in this same chat that they are from Support.",
+            "porque": "Someone who is deceiving you will confirm it too. Checking an identity takes a different channel."
+          }
+        },
+        "pista": "Think about what a verification code is for and who should see it.",
+        "aprende": "Nobody in support needs you to read out a verification code. If someone asks for it, through any channel, what they are doing is trying to get into your account.",
+        "habito": "Verification codes are only for you: they are not read out, forwarded or typed into a chat."
+      },
+      "aviso-inesperado": {
+        "titulo": "A Sign-In Prompt You Did Not Expect",
+        "contexto": "You are at home, having dinner. You have not opened any work app and your phone buzzes for the third time in two minutes.",
+        "bloques": {
+          "hora": {
+            "texto": "22:47",
+            "nota": "At this time you are not working and you have not tried to sign in to anything."
+          },
+          "contador": {
+            "texto": "Verification app · 3 prompts",
+            "nota": "Three prompts in a row. Insisting until you approve out of tiredness is a known tactic."
+          },
+          "titulo": {
+            "texto": "Are you trying to sign in?",
+            "nota": "The answer is no. If the prompt appears without you doing anything, someone else caused it."
+          },
+          "app": {
+            "sub": "App",
+            "texto": "Outlook"
+          },
+          "lugar": {
+            "sub": "Approximate location",
+            "texto": "Lagos, Nigeria",
+            "nota": "A place where you are not. Someone is trying your password from there."
+          },
+          "botones": {
+            "texto": "Approve|Deny",
+            "nota": "Approving gives access to whoever is trying. Denying cuts it off."
+          }
+        },
+        "pregunta": "What do you do with the prompt?",
+        "opciones": {
+          "a": {
+            "texto": "I approve, so that the prompts stop.",
+            "porque": "That is exactly what the insistence is for: by approving, you give access to your account."
+          },
+          "b": {
+            "texto": "I deny and tell IT: someone may have my password.",
+            "porque": "You stop the attempt and let IT review the sign-ins. Afterwards, change your password from a device you trust."
+          },
+          "c": {
+            "texto": "I leave it alone and look at it tomorrow.",
+            "porque": "Better than approving, but the prompt means someone already has your password. It is worth reporting as soon as possible."
+          }
+        },
+        "pista": "Ask yourself who caused the prompt, if it was not you.",
+        "aprende": "If you get an access request you did not start, someone has already typed your password. The second step has done its job: now it is your turn to deny, report and change the password.",
+        "habito": "If it was not you, deny and report. Approving a prompt you do not expect is never the way to make it stop."
+      },
+      "acta-reunion": {
+        "titulo": "A Colleague Shares a File With You",
+        "contexto": "Yesterday, in the team meeting, Lucía said she would send you the minutes. Today you receive this email.",
+        "bloques": {
+          "de": {
+            "texto": "Lucía Ortega",
+            "sub": "lucia.ortega@tu-empresa.example",
+            "nota": "The address is your company’s and Lucía is someone you work with."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Minutes of yesterday’s meeting",
+            "nota": "It is exactly what you expected to receive: you agreed on it yesterday."
+          },
+          "p1": {
+            "texto": "Hello: As agreed yesterday, I am sharing the minutes of the meeting. Have a look when you can and tell me if anything is missing.",
+            "nota": "No rush and no threats, and it does not ask for passwords, codes or payments."
+          },
+          "archivo": {
+            "texto": "Acta_reunion_equipo.docx",
+            "sub": "Your company’s SharePoint",
+            "nota": "The file is in the workspace you use every day, not on an unknown site."
+          },
+          "firma": {
+            "texto": "Thanks, Lucía"
+          }
+        },
+        "pregunta": "What do you do with this email?",
+        "opciones": {
+          "a": {
+            "texto": "It is trustworthy: I expected it, and the sender and the file’s location are the usual ones.",
+            "porque": "You checked what matters and it all fits. Recognising what is trustworthy is part of the habit too."
+          },
+          "b": {
+            "texto": "I delete it: any email with a link is suspicious.",
+            "porque": "If you distrust everything, you stop working. What helps is looking at the signs, and here they are all good."
+          },
+          "c": {
+            "texto": "I report it as phishing, just in case.",
+            "porque": "A false alarm takes time from whoever reviews the real reports. There is no warning sign here."
+          }
+        },
+        "pista": "Not everything that arrives is a trick. Go over sender, context, tone and where the file is.",
+        "aprende": "A known sender with your company’s address, a message you expected, no pressure and a file in the usual place. If one day that file asked for your password on a strange page, stop and ask.",
+        "habito": "Distrusting everything is not the goal: look at sender, context, tone and destination, and decide calmly."
+      }
+    },
+    "fr": {
+      "qr-rrhh": {
+        "titulo": "Un code QR des « Ressources humaines »",
+        "contexto": "Vous travaillez dans une entreprise dont le domaine de messagerie est tu-empresa.example. En milieu de matinée, ce message arrive.",
+        "bloques": {
+          "de": {
+            "texto": "Ressources humaines",
+            "sub": "rrhh@firma-documentos.example",
+            "nota": "Le nom indique « Ressources humaines », mais l’adresse n’est pas celle de votre entreprise. Le nom est choisi par l’expéditeur ; c’est l’adresse qui compte."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Action requise : signez la politique de congés 2027 avant vendredi",
+            "nota": "« Action requise » et un délai court : l’urgence vise à vous faire agir sans rien vérifier."
+          },
+          "p1": {
+            "texto": "Bonjour : Nous avons mis à jour la politique de congés pour 2027."
+          },
+          "qr": {
+            "texto": "Scannez le code avec votre téléphone pour signer",
+            "nota": "Un code QR est un lien que vous ne pouvez pas lire avant de l’ouvrir. Il vous fait aussi quitter l’ordinateur professionnel pour passer sur le téléphone."
+          },
+          "p2": {
+            "texto": "Si vous ne signez pas avant vendredi, vous perdrez vos jours restants de 2026.",
+            "nota": "On vous menace d’une perte si vous n’agissez pas tout de suite. Une vraie démarche ne s’annonce pas ainsi."
+          },
+          "firma": {
+            "texto": "Service des Ressources humaines",
+            "nota": "Ni votre nom dans la salutation ni celui d’une personne dans la signature : c’est un message générique, envoyé à beaucoup de monde."
+          }
+        },
+        "pregunta": "Que faites-vous de cet e-mail ?",
+        "opciones": {
+          "a": {
+            "texto": "Je scanne le code : il vient des Ressources humaines et il y a un délai.",
+            "porque": "Le nom de l’expéditeur ne prouve rien, et le délai est là pour que vous ne vérifiiez pas."
+          },
+          "b": {
+            "texto": "Je ne scanne pas le code et je préviens le service informatique.",
+            "porque": "Vous n’ouvrez pas un lien que vous ne pouvez pas voir et vous aidez les autres à ne pas tomber dans le piège."
+          },
+          "c": {
+            "texto": "Je le transfère à mes collègues pour demander s’ils l’ont reçu aussi.",
+            "porque": "Avec une bonne intention, vous diffusez la fraude à plus de monde. Mieux vaut prévenir le service informatique."
+          }
+        },
+        "pista": "Regardez l’adresse complète de l’expéditeur et ce que l’on vous demande de faire avec le téléphone.",
+        "aprende": "L’adresse n’est pas celle de votre entreprise, on vous presse, on vous menace d’une perte et la destination est cachée derrière un code QR. S’il y a vraiment quelque chose à signer, vous le trouverez en passant vous-même par le canal habituel.",
+        "habito": "Un code QR est un lien que vous ne pouvez pas lire : s’il arrive par e-mail et dans l’urgence, ne le scannez pas."
+      },
+      "codigo-soporte": {
+        "titulo": "Le « Support » vous demande un code",
+        "contexto": "Vous travaillez et cette conversation s’ouvre dans Teams. Vous n’avez demandé d’aide à personne.",
+        "bloques": {
+          "aviso": {
+            "texto": "Cette personne ne fait pas partie de votre organisation.",
+            "nota": "Teams vous signale que la personne qui écrit est extérieure. Le support de votre entreprise n’écrit pas depuis un compte externe."
+          },
+          "contacto": {
+            "texto": "Support technique",
+            "nota": "N’importe qui peut choisir « Support technique » comme nom. À lui seul, il ne dit rien."
+          },
+          "m1": {
+            "sub": "09:12",
+            "texto": "Bonjour, je suis Marcos, du Support. Nous migrons votre compte et nous avons détecté une erreur.",
+            "nota": "On vous contacte pour un problème que vous n’avez pas signalé. Le support répond en général à une demande de votre part, et non l’inverse."
+          },
+          "m2": {
+            "sub": "09:12",
+            "texto": "Vous allez recevoir un code à 6 chiffres sur votre téléphone. Envoyez-le-moi ici pour terminer la vérification.",
+            "nota": "Le signal le plus net. Un code de vérification sert à prouver que c’est bien vous : la personne qui vous le demande veut entrer dans votre compte."
+          },
+          "m3": {
+            "sub": "09:13",
+            "texto": "C’est urgent : si nous ne le faisons pas maintenant, votre compte sera bloqué jusqu’à demain.",
+            "nota": "Urgence et menace de blocage, pour que vous répondiez avant de réfléchir."
+          }
+        },
+        "pregunta": "Que répondez-vous ?",
+        "opciones": {
+          "a": {
+            "texto": "Je lui envoie le code : nous terminerons plus vite.",
+            "porque": "Avec ce code, la personne à l’autre bout entre dans votre compte comme si c’était vous."
+          },
+          "b": {
+            "texto": "Je ne partage pas le code et je préviens le service informatique par le canal habituel.",
+            "porque": "Le code n’est que pour vous, et le service informatique peut vérifier si quelqu’un essaie d’entrer."
+          },
+          "c": {
+            "texto": "Je lui demande de confirmer dans cette même conversation qu’il est bien du Support.",
+            "porque": "Celui qui vous trompe le confirmera aussi. Pour vérifier une identité, il faut un autre canal."
+          }
+        },
+        "pista": "Demandez-vous à quoi sert un code de vérification et qui devrait le voir.",
+        "aprende": "Personne au support n’a besoin que vous lui dictiez un code de vérification. Si quelqu’un vous le demande, par quelque canal que ce soit, il essaie en réalité d’entrer dans votre compte.",
+        "habito": "Les codes de vérification ne sont que pour vous : on ne les dicte pas, on ne les transfère pas et on ne les écrit pas dans une conversation."
+      },
+      "aviso-inesperado": {
+        "titulo": "Une demande de connexion que vous n’attendiez pas",
+        "contexto": "Vous êtes chez vous, en train de dîner. Vous n’avez ouvert aucune application professionnelle et le téléphone vibre pour la troisième fois en deux minutes.",
+        "bloques": {
+          "hora": {
+            "texto": "22:47",
+            "nota": "À cette heure, vous ne travaillez pas et vous n’avez essayé de vous connecter à rien."
+          },
+          "contador": {
+            "texto": "Application de vérification · 3 demandes",
+            "nota": "Trois demandes de suite. Insister jusqu’à ce que vous approuviez par lassitude est une tactique connue."
+          },
+          "titulo": {
+            "texto": "Essayez-vous de vous connecter ?",
+            "nota": "La réponse est non. Si la demande apparaît sans que vous ayez rien fait, c’est quelqu’un d’autre qui l’a provoquée."
+          },
+          "app": {
+            "sub": "Application",
+            "texto": "Outlook"
+          },
+          "lugar": {
+            "sub": "Emplacement approximatif",
+            "texto": "Lagos, Nigeria",
+            "nota": "Un endroit où vous n’êtes pas. Quelqu’un essaie votre mot de passe depuis là-bas."
+          },
+          "botones": {
+            "texto": "Approuver|Refuser",
+            "nota": "Approuver donne l’accès à la personne qui essaie. Refuser y met fin."
+          }
+        },
+        "pregunta": "Que faites-vous de cette demande ?",
+        "opciones": {
+          "a": {
+            "texto": "J’approuve, pour que les demandes s’arrêtent.",
+            "porque": "C’est exactement le but de l’insistance : en approuvant, vous donnez accès à votre compte."
+          },
+          "b": {
+            "texto": "Je refuse et je préviens le service informatique : quelqu’un a peut-être mon mot de passe.",
+            "porque": "Vous arrêtez la tentative et permettez au service informatique de vérifier les accès. Ensuite, changez le mot de passe depuis un appareil de confiance."
+          },
+          "c": {
+            "texto": "Je ne touche à rien et je regarde demain.",
+            "porque": "C’est mieux qu’approuver, mais la demande signifie que quelqu’un a déjà votre mot de passe. Mieux vaut prévenir au plus vite."
+          }
+        },
+        "pista": "Demandez-vous qui a provoqué la demande, si ce n’est pas vous.",
+        "aprende": "Si vous recevez une demande d’accès que vous n’avez pas lancée, quelqu’un a déjà saisi votre mot de passe. La deuxième étape a fait son travail : à vous maintenant de refuser, de prévenir et de changer le mot de passe.",
+        "habito": "Si ce n’est pas vous, refusez et prévenez. Approuver une demande inattendue n’est jamais la façon de la faire cesser."
+      },
+      "acta-reunion": {
+        "titulo": "Une collègue partage un fichier avec vous",
+        "contexto": "Hier, en réunion d’équipe, Lucía a dit qu’elle vous enverrait le compte rendu. Aujourd’hui, vous recevez cet e-mail.",
+        "bloques": {
+          "de": {
+            "texto": "Lucía Ortega",
+            "sub": "lucia.ortega@tu-empresa.example",
+            "nota": "L’adresse est celle de votre entreprise et Lucía est une personne avec qui vous travaillez."
+          },
+          "para": {
+            "texto": "tu@tu-empresa.example"
+          },
+          "asunto": {
+            "texto": "Compte rendu de la réunion d’hier",
+            "nota": "C’est exactement ce que vous attendiez : vous en étiez convenus hier."
+          },
+          "p1": {
+            "texto": "Bonjour : Comme convenu hier, je vous partage le compte rendu de la réunion. Jetez-y un œil quand vous pourrez et dites-moi s’il manque quelque chose.",
+            "nota": "Ni urgence ni menace, et on ne vous demande ni mot de passe, ni code, ni paiement."
+          },
+          "archivo": {
+            "texto": "Acta_reunion_equipo.docx",
+            "sub": "SharePoint de votre entreprise",
+            "nota": "Le fichier se trouve dans l’espace de travail que vous utilisez chaque jour, pas sur un site inconnu."
+          },
+          "firma": {
+            "texto": "Merci, Lucía"
+          }
+        },
+        "pregunta": "Que faites-vous de cet e-mail ?",
+        "opciones": {
+          "a": {
+            "texto": "Il est fiable : je l’attendais, et l’expéditrice et l’emplacement du fichier sont ceux de d’habitude.",
+            "porque": "Vous avez vérifié ce qui compte et tout concorde. Reconnaître ce qui est fiable fait aussi partie de l’habitude."
+          },
+          "b": {
+            "texto": "Je le supprime : tout e-mail avec un lien est suspect.",
+            "porque": "Si vous vous méfiez de tout, vous ne travaillez plus. L’utile est de regarder les signaux, et ici ils sont tous bons."
+          },
+          "c": {
+            "texto": "Je le signale comme hameçonnage, au cas où.",
+            "porque": "Une fausse alerte prend du temps à ceux qui traitent les vrais signalements. Il n’y a ici aucun signal d’alerte."
+          }
+        },
+        "pista": "Tout ce qui arrive n’est pas un piège. Passez en revue l’expéditeur, le contexte, le ton et l’emplacement du fichier.",
+        "aprende": "Une expéditrice connue avec l’adresse de votre entreprise, un message attendu, aucune pression et un fichier à l’endroit habituel. Si un jour ce fichier vous demandait votre mot de passe sur une page étrange, arrêtez-vous et demandez.",
+        "habito": "Se méfier de tout n’est pas le but : regardez l’expéditeur, le contexte, le ton et la destination, et décidez calmement."
+      }
+    }
+  }
+}

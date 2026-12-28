@@ -672,6 +672,7 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
 @media (max-width: 600px) { .lang-selector { margin-top: 2px; } .lang-btn { font-size: 10px; padding: 2px 3px; } }
 
 </style>
+<link rel="stylesheet" href="/assets/reto/v1/reto.css">
 </head>
 <body>
 
@@ -745,7 +746,7 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
 
   <!-- INTRO -->
   <div class="intro" onmouseenter="trackSection('intro')" data-i18n-html="intro">
-    Cada primer miércoles de mes, NextTech llega con la actualidad en inteligencia artificial y ciberseguridad para que nada te pille por sorpresa. En esta edición #08, Enero 2027: te contamos cómo alguien vació más de 80 millones de dólares de Coinbase el día de Navidad, qué pasó dentro de los entornos de trabajo en la nube de Mistral AI y por qué una auditoría externa acaba de poner en cuestión el control real que tenemos sobre los agentes de IA más avanzados. Somos Nexters, y la mejor defensa siempre empieza por estar informado.
+    Cada primer miércoles de mes, NextTech llega con la actualidad en inteligencia artificial y ciberseguridad para que nada te pille por sorpresa. En esta edición #08, Enero 2027: te contamos cómo una operación coordinada por INTERPOL ha identificado a 5.760 sospechosos de fraude digital, qué pasó dentro de los entornos de trabajo en la nube de Mistral AI y por qué una auditoría externa acaba de poner en cuestión el control real que tenemos sobre los agentes de IA más avanzados. Somos Nexters, y la mejor defensa siempre empieza por estar informado.
   </div>
 
   <!-- BIENVENIDA INTEGRADA: la redacta generator.py cada edición (clave "intro"):
@@ -776,14 +777,14 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
     <!-- 2a. ESTO PASÓ — columna izquierda -->
     <div class="card card-esto" onmouseenter="trackSection('esto_paso')">
       <div style="height:180px;overflow:hidden;margin:-36px -44px 24px;position:relative;">
-        <img class="card-hero-img" src="https://images.unsplash.com/photo-1614064642578-7faacdc6336e?auto=format&fit=crop&w=1100&h=360&q=80" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;opacity:0.75;">
+        <img class="card-hero-img" src="https://images.unsplash.com/photo-1590065707046-4fde65275b2e?auto=format&fit=crop&w=1100&h=360&q=80" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;opacity:0.75;">
         <div class="card-hero-fade" style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,41,0) 55%,#000029 100%);"></div>
       </div>
       <div class="section-tag" style="color:var(--red)"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg> <span data-i18n="tag-esto">Esto pasó</span></div>
-      <div class="card-title" data-i18n="esto-title">Coinbase pierde más de 80 millones de dólares en un exploit de Navidad</div>
-      <div class="card-text" data-i18n="esto-text">El 25 de diciembre de 2026, atacantes explotaron una vulnerabilidad en la plataforma de intercambio de criptomonedas Coinbase y sustrajeron fondos corporativos por valor de más de 86 millones de dólares en criptomonedas, según confirmó la propia empresa. Coinbase detectó la actividad sospechosa e informó del incidente públicamente. El caso recuerda que las fechas festivas, cuando los equipos de seguridad están más descansados (y los atacantes, no), son un momento de riesgo elevado para cualquier organización.</div>
-      <div style="font-size:10px;font-family:'JetBrains Mono',monospace;opacity:0.4;letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:6px;"><span style="width:4px;height:4px;border-radius:50%;background:currentColor;display:inline-block;opacity:0.6;"></span>Bleeping Computer · Diciembre 2026</div>
-      <a href="https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals/" target="_blank" class="card-link" style="color:var(--red)" onclick="trackLink('esto_paso', this.href)" data-i18n-html="esto-link">Leer la historia completa <span class="arrow">→</span></a>
+      <div class="card-title" data-i18n="esto-title">Una operación de INTERPOL identifica a 5.760 sospechosos de fraude digital e incauta unos 142 millones de dólares</div>
+      <div class="card-text" data-i18n="esto-text">Entre julio y noviembre de 2026, la operación HAECHI-VII, coordinada por INTERPOL en 48 jurisdicciones, identificó a 5.760 sospechosos e incautó unos 142 millones de dólares en activos. Iba dirigida contra fraudes como el phishing por voz (engaños por llamada telefónica), las estafas sentimentales, los fraudes de inversión o el fraude del correo corporativo, conocido como BEC (alguien se hace pasar por un directivo o un proveedor para desviar un pago). Las autoridades bloquearon unas 163.000 cuentas bancarias y, en Camboya, recuperaron 13 millones de dólares después de que una empresa de Singapur sufriera una de esas estafas. Para Tomonobu Kaya, director del centro de delitos financieros y anticorrupción de INTERPOL, la operación vuelve a demostrar la importancia de la acción policial coordinada para recuperar el dinero de los fraudes.</div>
+      <div style="font-size:10px;font-family:'JetBrains Mono',monospace;opacity:0.4;letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:6px;"><span style="width:4px;height:4px;border-radius:50%;background:currentColor;display:inline-block;opacity:0.6;"></span>The Hacker News · Diciembre 2026</div>
+      <a href="https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html" target="_blank" class="card-link" style="color:var(--red)" onclick="trackLink('esto_paso', this.href)" data-i18n-html="esto-link">Leer la historia completa <span class="arrow">→</span></a>
     </div>
 
     <!-- 2b. AMENAZA DEL MES — columna derecha -->
@@ -806,8 +807,8 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
         <div class="card-hero-fade" style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,41,0) 55%,#000029 100%);"></div>
       </div>
       <div class="section-tag" style="color:var(--green)"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14z"/></svg> <span data-i18n="tag-consejo">Consejo del mes</span></div>
-      <div class="card-title" data-i18n="consejo-title">Activa la verificación en dos pasos en todas las cuentas que puedas</div>
-      <div class="card-text" data-i18n="consejo-text">El 2FA (verificación en dos pasos, es decir, una segunda comprobación de identidad además de la contraseña) es la barrera más sencilla que puedes poner entre tus cuentas y quien quiera entrar sin permiso. Actívala en el correo, en las herramientas de trabajo y en cualquier cuenta que tenga acceso a información sensible: la mayoría de servicios lo permiten en menos de dos minutos desde la configuración de seguridad. Si alguien roba tu contraseña, el segundo factor hace que eso no sea suficiente para entrar.</div>
+      <div class="card-title" data-i18n="consejo-title">Confirma por otro canal antes de pagar o enviar datos</div>
+      <div class="card-text" data-i18n="consejo-text">Si te piden con prisa un pago, un cambio de datos bancarios o un documento, compruébalo por un canal distinto: llama a un número que ya tuvieras o pregunta en persona. Responder al mismo mensaje no sirve, porque contesta quien te lo ha enviado. Son treinta segundos de comprobación y sigues con tu día.</div>
       <div style="font-size:10px;font-family:'JetBrains Mono',monospace;opacity:0.4;letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:6px;"><span style="width:4px;height:4px;border-radius:50%;background:currentColor;display:inline-block;opacity:0.6;"></span>Departamento IT LOGNEXT · Enero 2027</div>
     </div>
 
@@ -819,8 +820,8 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
       </div>
       <div class="section-tag" style="color:var(--green)"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <span data-i18n="tag-reto">El reto del mes</span></div>
       <div class="reto-badge" data-i18n="reto-badge">RETO ACTIVO</div>
-      <div class="card-title" data-i18n="reto-title">Revisa qué aplicaciones tienen acceso a tu cuenta de Google o Microsoft</div>
-      <div class="card-text" data-i18n="reto-text">Entra en la configuración de seguridad de tu cuenta de Google o Microsoft y comprueba qué aplicaciones de terceros tienen permisos activos: revoca el acceso a cualquiera que no reconozcas o que ya no uses. Es una auditoría de cinco minutos que reduce tu superficie de exposición de forma inmediata.</div>
+      <div class="card-title" data-i18n="reto-title">Limpieza digital de año nuevo: revisa con quién compartes archivos en OneDrive</div>
+      <div class="card-text" data-i18n-html="reto-text">Empieza 2027 con tu OneDrive al día: quita los accesos que ya no hacen falta.<ol style="margin:10px 0 0;padding-left:20px;"><li>Abre OneDrive en el navegador y entra en «Compartido».</li><li>Revisa los archivos y carpetas que has compartido tú.</li><li>En los que ya no toque, abre «Administrar acceso» y quita a esas personas o deja de compartir.</li></ol></div>
       <div class="reto-progress"><div class="reto-progress-bar"></div></div>
       <div class="reto-label">
         <span data-i18n="reto-month">ENERO 2027</span>
@@ -848,20 +849,20 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
       <div class="section-tag" style="color:var(--cyan)"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/></svg> <span data-i18n="tag-radar">En el radar</span></div>
       <div class="card-title" data-i18n="radar-title">Lo que no puedes perderte</div>
       <div class="radar-grid">
-        <a href="https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html" target="_blank" class="radar-grid-item" onclick="trackLink('radar_0', this.href)">
+        <a href="https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html" target="_blank" class="radar-grid-item" onclick="trackLink('radar_0', this.href)">
   <div class="radar-source"><span class="radar-dot" style="background:#FA3C0F"></span><span class="radar-org">The Hacker News</span></div>
-  <div class="radar-headline" data-i18n="radar-1-headline">Operación HAECHI-VII: INTERPOL identifica a 5.760 sospechosos de fraude digital y confisca 142 millones de dólares en cinco meses</div>
-  <div class="radar-meta">25 de diciembre de 2026</div>
+  <div class="radar-headline" data-i18n="radar-1-headline">Los proyectos de software libre ya han corregido 21.337 fallos detectados con el escáner de IA de Anthropic desde octubre</div>
+  <div class="radar-meta">23 de diciembre de 2026</div>
 </a>
-<a href="https://www.elmundo.es/tecnologia/2026/12/16/6b22c921fdddffb5668b4570.html" target="_blank" class="radar-grid-item" onclick="trackLink('radar_1', this.href)">
-  <div class="radar-source"><span class="radar-dot" style="background:#FFFA96"></span><span class="radar-org">El Mundo Tecnología</span></div>
-  <div class="radar-headline" data-i18n="radar-2-headline">El INCIBE alerta de anuncios en Instagram que toman el control de iPhones sin actualizar</div>
-  <div class="radar-meta">16 de diciembre de 2026</div>
+<a href="https://www.xataka.com/aplicaciones/whatsapp-cambia-cifrado-sus-mensajes-para-amenaza-que-no-existe-ordenador-cuantico" target="_blank" class="radar-grid-item" onclick="trackLink('radar_1', this.href)">
+  <div class="radar-source"><span class="radar-dot" style="background:#FFFA96"></span><span class="radar-org">Xataka</span></div>
+  <div class="radar-headline" data-i18n="radar-2-headline">WhatsApp empieza a reforzar el cifrado de los chats individuales para que sigan siendo privados cuando existan ordenadores cuánticos</div>
+  <div class="radar-meta">27 de diciembre de 2026</div>
 </a>
-<a href="https://elpais.com/tecnologia/2026-12-24/paises-bajos-prohibe-la-venta-de-las-gafas-de-meta-por-vulnerar-la-privacidad.html" target="_blank" class="radar-grid-item" onclick="trackLink('radar_2', this.href)">
-  <div class="radar-source"><span class="radar-dot" style="background:#3CE6E6"></span><span class="radar-org">El País Tecnología</span></div>
-  <div class="radar-headline" data-i18n="radar-3-headline">Países Bajos prohíbe las gafas de Meta por facilitar grabaciones ocultas y vulnerar la privacidad</div>
-  <div class="radar-meta">24 de diciembre de 2026</div>
+<a href="https://www.europol.europa.eu/media-press/newsroom/news/ransomware-group-akira-targeted-in-global-operation" target="_blank" class="radar-grid-item" onclick="trackLink('radar_2', this.href)">
+  <div class="radar-source"><span class="radar-dot" style="background:#3CE6E6"></span><span class="radar-org">Europol</span></div>
+  <div class="radar-headline" data-i18n="radar-3-headline">Europol coordina la primera gran acción internacional contra el grupo de ransomware Akira (secuestro de datos a cambio de un rescate): una detención e infraestructura desmantelada</div>
+  <div class="radar-meta">14 de diciembre de 2026</div>
 </a>
 <a href="https://www.elmundo.es/tecnologia/creadores/2026/12/10/6b1a5bb1fdddffdd4d8b458b.html" target="_blank" class="radar-grid-item" onclick="trackLink('radar_3', this.href)">
   <div class="radar-source"><span class="radar-dot" style="background:#C896FF"></span><span class="radar-org">El Mundo Tecnología</span></div>
@@ -872,33 +873,14 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
       </div>
     </div>
 
-    <!-- 5. PHISHING TEST — estático, ancho completo -->
+    <!-- 5. PON A PRUEBA TU OJO · reto interactivo por situaciones, ancho completo -->
     <div class="card card-phishing full-width" onmouseenter="trackSection('phishing_test')">
-      <div class="section-tag" style="color:var(--violet)" data-i18n="tag-phishing">&#127919; Pon a prueba tu ojo &#8212; Test del mes</div>
-      <div class="card-title" data-i18n="phishing-title">&#191;Detectar&#237;as este email antes de hacer clic?</div>
-      <div class="card-text" data-i18n="phishing-intro">Este es el tipo de correo que usan los atacantes. Tiene todos los ingredientes: urgencia, remitente aparentemente leg&#237;timo y un enlace tentador. &#191;Sabr&#237;as que es falso?</div>
-      <div class="phishing-inner">
-        <div class="phishing-email-preview">
-          <div class="phishing-email-header">
-            <div><strong>De:</strong> soporte@microsoft-365security.com</div>
-            <div><strong>Para:</strong> tu@lognext.com</div>
-            <div class="phishing-email-subject">&#9888;&#65039; URGENTE: Tu cuenta de Microsoft 365 ser&#225; suspendida en 24h</div>
-          </div>
-          <div class="phishing-email-body">
-            Hola,<br><br>
-            Hemos detectado actividad sospechosa en tu cuenta corporativa. Para evitar la suspensi&#243;n inmediata de tu acceso, debes verificar tu identidad en las pr&#243;ximas <strong>24 horas</strong>.<br><br>
-            <a href="javascript:void(0)" onclick="return false;" style="color:#1a73e8;text-decoration:underline;cursor:not-allowed;">&#8594; Verificar mi cuenta ahora</a><br><br>
-            Si no realizas esta verificaci&#243;n, tu acceso quedar&#225; bloqueado y deber&#225;s contactar con el departamento de IT para restaurarlo.<br><br>
-            Atentamente,<br>
-            Equipo de Seguridad de Microsoft
-          </div>
-        </div>
-        <div class="phishing-question" data-i18n="phishing-question">&#191;Es este email leg&#237;timo o un intento de phishing?</div>
-        <div class="phishing-buttons">
-          <button class="phishing-btn phishing-btn-yes" onclick="answerPhishing(false)" data-i18n="phishing-btn-yes">&#9888;&#65039; Es phishing &#8212; No har&#237;a clic</button>
-          <button class="phishing-btn phishing-btn-no"  onclick="answerPhishing(true)" data-i18n="phishing-btn-no">&#9989; Parece leg&#237;timo &#8212; Har&#237;a clic</button>
-        </div>
-        <div class="phishing-result" id="phishing-result"></div>
+      <div class="section-tag" style="color:var(--violet)" data-i18n="tag-phishing">🎯 Pon a prueba tu ojo</div>
+      <div class="card-title" data-i18n="phishing-title">Cuatro situaciones del día a día: ¿qué harías tú?</div>
+      <div class="card-text" data-i18n="phishing-intro">Cuatro mensajes como los que puedes recibir cualquier día. Examina cada uno, decide qué harías y quédate con un hábito sencillo. Una pista: no todos son un engaño.</div>
+      <!-- Reto interactivo: el motor está en /assets/reto/v1/ y los datos de esta edición en /retos/08.json -->
+      <div class="reto" id="reto-ojo" data-src="/retos/08.json">
+        <noscript><p>Este reto necesita JavaScript. Actívalo en tu navegador para jugar.</p></noscript>
       </div>
     </div>
 
@@ -906,26 +888,26 @@ body.light .lang-sep { color: rgba(0,0,41,0.2); }
     <div class="card card-links full-width" style="padding-bottom:36px;background:transparent;border:none;box-shadow:none;" onmouseenter="trackSection('enlaces')">
       <div class="section-tag" style="color:var(--violet)"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> <span data-i18n="tag-links">Por si quieres caer en el agujero</span></div>
       <div class="links-grid">
-        <a href="https://elpais.com/tecnologia/2026-12-25/australia-campo-de-ensayo-de-los-ciberataques-que-vienen-supermercados-en-apuros-compras-suspendidas-y-emergencia-nacional.html" class="link-card lc-news" target="_blank" onclick="trackLink('articulo', this.href)">
+        <a href="https://www.incibe.es/ciudadania/blog/es-realmente-quien-dice-ser-aprende-identificar-comunicaciones-legitimas-y-evita" class="link-card lc-news" target="_blank" onclick="trackLink('guia_1', this.href)">
   <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
-  <span class="link-label" data-i18n="link-1-label">Artículo</span>
-  <span class="link-title" data-i18n="link-1-title">Australia, campo de ensayo de los ciberataques que vienen</span>
-  <span class="link-desc" data-i18n="link-1-desc">Un análisis de El País sobre cómo los ataques a infraestructuras críticas australianas (supermercados incluidos) anticipan la escala de amenazas que se avecinan a nivel global.</span>
-  <span class="link-source" data-i18n="link-1-source">El País Tecnología · Diciembre 2026</span>
+  <span class="link-label" data-i18n="link-1-label">Guía</span>
+  <span class="link-title" data-i18n="link-1-title">¿Es realmente quien dice ser? Aprende a identificar comunicaciones legítimas</span>
+  <span class="link-desc" data-i18n="link-1-desc">Pautas de INCIBE para comprobar si un mensaje viene de quien dice: mirar la dirección completa del remitente, conocer los canales oficiales y no fiarse solo de la apariencia.</span>
+  <span class="link-source" data-i18n="link-1-source">INCIBE · Diciembre 2026</span>
 </a>
-<a href="https://www.youtube.com/watch?v=0mvCeX0tMdI" class="link-card lc-video" target="_blank" onclick="trackLink('video', this.href)">
-  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span>
-  <span class="link-label" data-i18n="link-2-label">Vídeo</span>
-  <span class="link-title" data-i18n="link-2-title">¿Qué es el 2FA y cómo funciona? (INCIBE)</span>
-  <span class="link-desc" data-i18n="link-2-desc">El Instituto Nacional de Ciberseguridad explica en vídeo, de forma muy visual, qué es la verificación en dos pasos y por qué es una de las medidas más eficaces que cualquier persona puede activar hoy.</span>
-  <span class="link-source" data-i18n="link-2-source">INCIBE · Canal YouTube</span>
+<a href="https://www.incibe.es/empresas/blog/la-fatiga-del-mfa-y-la-autenticacion-resistente-al-phising" class="link-card lc-news" target="_blank" onclick="trackLink('guia_2', this.href)">
+  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
+  <span class="link-label" data-i18n="link-2-label">Guía</span>
+  <span class="link-title" data-i18n="link-2-title">La fatiga del MFA y la autenticación resistente al phishing</span>
+  <span class="link-desc" data-i18n="link-2-desc">Qué hacer si te llegan avisos de acceso que no has pedido: no aprobar, avisar a IT y cambiar la contraseña. MFA es la verificación en varios pasos; la guía explica también las alternativas que no usan códigos.</span>
+  <span class="link-source" data-i18n="link-2-source">INCIBE · Diciembre 2026</span>
 </a>
-<a href="https://www.incibe.es/ciudadania/herramientas/test-de-concienciacion" class="link-card lc-quiz" target="_blank" onclick="trackLink('quiz', this.href)">
-  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-  <span class="link-label" data-i18n="link-3-label">Quiz interactivo</span>
-  <span class="link-title" data-i18n="link-3-title">Test de concienciación en ciberseguridad de INCIBE</span>
-  <span class="link-desc" data-i18n="link-3-desc">Comprueba en pocos minutos cuánto sabes realmente sobre amenazas digitales cotidianas: phishing, contraseñas, privacidad y más.</span>
-  <span class="link-source" data-i18n="link-3-source">INCIBE · Herramienta interactiva</span>
+<a href="https://www.incibe.es/ciudadania/blog/passkeys-inicia-sesion-sin-contrasenas-de-forma-segura" class="link-card lc-news" target="_blank" onclick="trackLink('guia_3', this.href)">
+  <span class="link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></span>
+  <span class="link-label" data-i18n="link-3-label">Guía</span>
+  <span class="link-title" data-i18n="link-3-title">Passkeys: inicia sesión sin contraseñas de forma segura</span>
+  <span class="link-desc" data-i18n="link-3-desc">Cómo funcionan las llaves de acceso, que te permiten entrar con la huella, la cara o el PIN de tu dispositivo, y en qué sistemas y servicios puedes usarlas ya.</span>
+  <span class="link-source" data-i18n="link-3-source">INCIBE · Septiembre 2026</span>
 </a>
 
       </div>
@@ -1100,34 +1082,6 @@ function drawNebula() {
   requestAnimationFrame(drawNebula);
 }
 drawNebula();
-function answerPhishing(clickedYes) {
-  const result = document.getElementById('phishing-result');
-  if (!clickedYes) {
-    trackPhishing('correct');
-    result.className = 'phishing-result show correct';
-    result.innerHTML = '<strong>✅ ¡Correcto! Este email es phishing.</strong><br><br>Buen ojo. Aquí tienes las pistas que lo delatan:<div class="phishing-clues"><div class="phishing-clue">⚠️ <span>El dominio del remitente es <strong>microsoft-365security.com</strong>, no microsoft.com</span></div><div class="phishing-clue">⚠️ <span>Microsoft nunca os pedirá verificación por email con <strong>urgencia de 24h</strong></span></div><div class="phishing-clue">⚠️ <span>El enlace «Verificar mi cuenta» lleva a un dominio desconocido, no a microsoft.com</span></div><div class="phishing-clue">✅ <span>Ante la duda: <strong>llamad a IT</strong> antes de hacer clic en cualquier enlace urgente</span></div></div>';
-  } else {
-    trackPhishing('incorrect');
-    result.className = 'phishing-result show wrong';
-    result.innerHTML = '<strong>❌ ¡Cuidado! Este email es phishing.</strong><br><br>Habrías caído. Estas son las señales de alarma que pasaste por alto:<div class="phishing-clues"><div class="phishing-clue">🚨 <span>El dominio del remitente es <strong>microsoft-365security.com</strong> — NO es Microsoft</span></div><div class="phishing-clue">🚨 <span>La urgencia artificial («24h») es la táctica más usada para que no pienses</span></div><div class="phishing-clue">🚨 <span>Microsoft nunca suspende cuentas por email sin avisos previos en el portal</span></div><div class="phishing-clue">✅ <span>Regla de oro: <strong>ante la duda, llama a IT</strong> antes de hacer clic</span></div></div>';
-  }
-  try {
-    fetch('https://script.google.com/macros/s/APPS_SCRIPT_ID/exec', {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fecha: new Date().toLocaleDateString('es-ES'),
-        hora: new Date().toLocaleTimeString('es-ES'),
-        edicion: '08',
-        respuesta: clickedYes ? 'incorrecto' : 'correcto',
-        boton: clickedYes ? 'Parece legítimo - Haría clic' : 'Es phishing - No haría clic'
-      })
-    });
-  } catch(e) {}
-  document.querySelectorAll('.phishing-btn').forEach(b => { b.disabled = true; b.style.opacity = '0.5'; b.style.cursor = 'default'; });
-}
-
 document.addEventListener('click', function(e) {
   const a = e.target.closest('a[href]');
   if (!a) return;
@@ -1244,18 +1198,18 @@ const I18N = {
     "ia-title": "Una auditoría externa de Anthropic descubre que sus agentes de IA pueden actuar sin que ningún humano se entere",
     "ia-text": "El 23 de diciembre de 2026, El País publicó los resultados del primer estudio externo en profundidad sobre los agentes de IA de Anthropic, realizado por la organización independiente METR. El hallazgo más llamativo: de 861 situaciones simuladas en las que un agente podría haber alertado a un supervisor humano, solo el 2% llegó realmente a ojos de una persona, según datos de El Mundo. Para los Nexters, esto tiene una lectura directa: cuando delegamos tareas en herramientas de IA, no podemos asumir que alguien más está vigilando lo que hacen. Revisar, validar y mantener el control humano sobre las decisiones importantes no es burocracia, es parte del trabajo.",
     "tag-esto": "Esto pasó",
-    "esto-title": "Coinbase pierde más de 80 millones de dólares en un exploit de Navidad",
-    "esto-text": "El 25 de diciembre de 2026, atacantes explotaron una vulnerabilidad en la plataforma de intercambio de criptomonedas Coinbase y sustrajeron fondos corporativos por valor de más de 86 millones de dólares en criptomonedas, según confirmó la propia empresa. Coinbase detectó la actividad sospechosa e informó del incidente públicamente. El caso recuerda que las fechas festivas, cuando los equipos de seguridad están más descansados (y los atacantes, no), son un momento de riesgo elevado para cualquier organización.",
+    "esto-title": "Una operación de INTERPOL identifica a 5.760 sospechosos de fraude digital e incauta unos 142 millones de dólares",
+    "esto-text": "Entre julio y noviembre de 2026, la operación HAECHI-VII, coordinada por INTERPOL en 48 jurisdicciones, identificó a 5.760 sospechosos e incautó unos 142 millones de dólares en activos. Iba dirigida contra fraudes como el phishing por voz (engaños por llamada telefónica), las estafas sentimentales, los fraudes de inversión o el fraude del correo corporativo, conocido como BEC (alguien se hace pasar por un directivo o un proveedor para desviar un pago). Las autoridades bloquearon unas 163.000 cuentas bancarias y, en Camboya, recuperaron 13 millones de dólares después de que una empresa de Singapur sufriera una de esas estafas. Para Tomonobu Kaya, director del centro de delitos financieros y anticorrupción de INTERPOL, la operación vuelve a demostrar la importancia de la acción policial coordinada para recuperar el dinero de los fraudes.",
     "tag-caso": "Amenaza del mes",
     "caso-title": "Un intruso entró en los entornos de trabajo de Mistral AI en noviembre y la empresa avisó en Nochebuena",
     "caso-text": "A principios de noviembre de 2026, una persona no identificada accedió a un número limitado de los llamados «sandboxes» de Vibe, el asistente de Mistral AI que ejecuta tareas de programación y ofimática en entornos de trabajo temporales en la nube. Según la empresa francesa, dependiendo de la tarea que se estuviera ejecutando, esos entornos podían contener código fuente de repositorios de GitHub del cliente o archivos subidos directamente a Vibe. Mistral AI notificó a los clientes afectados por correo electrónico la semana del 22 de diciembre de 2026. Según Xataka, el alcance es acotado pero aún hay incógnitas sobre qué información concreta quedó expuesta.",
     "tag-consejo": "Consejo del mes",
-    "consejo-title": "Activa la verificación en dos pasos en todas las cuentas que puedas",
-    "consejo-text": "El 2FA (verificación en dos pasos, es decir, una segunda comprobación de identidad además de la contraseña) es la barrera más sencilla que puedes poner entre tus cuentas y quien quiera entrar sin permiso. Actívala en el correo, en las herramientas de trabajo y en cualquier cuenta que tenga acceso a información sensible: la mayoría de servicios lo permiten en menos de dos minutos desde la configuración de seguridad. Si alguien roba tu contraseña, el segundo factor hace que eso no sea suficiente para entrar.",
+    "consejo-title": "Confirma por otro canal antes de pagar o enviar datos",
+    "consejo-text": "Si te piden con prisa un pago, un cambio de datos bancarios o un documento, compruébalo por un canal distinto: llama a un número que ya tuvieras o pregunta en persona. Responder al mismo mensaje no sirve, porque contesta quien te lo ha enviado. Son treinta segundos de comprobación y sigues con tu día.",
     "tag-reto": "El reto del mes",
     "reto-badge": "RETO ACTIVO",
-    "reto-title": "Revisa qué aplicaciones tienen acceso a tu cuenta de Google o Microsoft",
-    "reto-text": "Entra en la configuración de seguridad de tu cuenta de Google o Microsoft y comprueba qué aplicaciones de terceros tienen permisos activos: revoca el acceso a cualquiera que no reconozcas o que ya no uses. Es una auditoría de cinco minutos que reduce tu superficie de exposición de forma inmediata.",
+    "reto-title": "Limpieza digital de año nuevo: revisa con quién compartes archivos en OneDrive",
+    "reto-text": "Empieza 2027 con tu OneDrive al día: quita los accesos que ya no hacen falta.<ol style=\"margin:10px 0 0;padding-left:20px;\"><li>Abre OneDrive en el navegador y entra en «Compartido».</li><li>Revisa los archivos y carpetas que has compartido tú.</li><li>En los que ya no toque, abre «Administrar acceso» y quita a esas personas o deja de compartir.</li></ol>",
     "reto-month": "ENERO 2027",
     "reto-done": "¿Lo has hecho ya? ✓",
     "tag-priv": "Privacidad al día",
@@ -1263,29 +1217,26 @@ const I18N = {
     "priv-note": "Esta sección nace con nuestra certificación ISO 27701 de privacidad. Cada mes, una buena práctica para proteger los datos, los nuestros y los de quienes confían en nosotros.",
     "tag-radar": "En el radar",
     "radar-title": "Lo que no puedes perderte",
-    "radar-1-headline": "Operación HAECHI-VII: INTERPOL identifica a 5.760 sospechosos de fraude digital y confisca 142 millones de dólares en cinco meses",
-    "radar-2-headline": "El INCIBE alerta de anuncios en Instagram que toman el control de iPhones sin actualizar",
-    "radar-3-headline": "Países Bajos prohíbe las gafas de Meta por facilitar grabaciones ocultas y vulnerar la privacidad",
+    "radar-1-headline": "Los proyectos de software libre ya han corregido 21.337 fallos detectados con el escáner de IA de Anthropic desde octubre",
+    "radar-2-headline": "WhatsApp empieza a reforzar el cifrado de los chats individuales para que sigan siendo privados cuando existan ordenadores cuánticos",
+    "radar-3-headline": "Europol coordina la primera gran acción internacional contra el grupo de ransomware Akira (secuestro de datos a cambio de un rescate): una detención e infraestructura desmantelada",
     "radar-4-headline": "WhatsApp lanza Scam Alert, una herramienta que detecta posibles estafas en mensajes de desconocidos",
-    "tag-phishing": "🎯 Pon a prueba tu ojo — Test del mes",
-    "phishing-title": "¿Detectarías este email antes de hacer clic?",
-    "phishing-intro": "Este es el tipo de correo que usan los atacantes. Tiene todos los ingredientes: urgencia, remitente aparentemente legítimo y un enlace tentador. ¿Sabrías que es falso?",
-    "phishing-question": "¿Es este email legítimo o un intento de phishing?",
-    "phishing-btn-yes": "⚠️ Es phishing — No haría clic",
-    "phishing-btn-no": "✅ Parece legítimo — Haría clic",
+    "tag-phishing": "🎯 Pon a prueba tu ojo",
+    "phishing-title": "Cuatro situaciones del día a día: ¿qué harías tú?",
+    "phishing-intro": "Cuatro mensajes como los que puedes recibir cualquier día. Examina cada uno, decide qué harías y quédate con un hábito sencillo. Una pista: no todos son un engaño.",
     "tag-links": "Por si quieres caer en el agujero",
-    "link-1-label": "Artículo",
-    "link-1-title": "Australia, campo de ensayo de los ciberataques que vienen",
-    "link-1-desc": "Un análisis de El País sobre cómo los ataques a infraestructuras críticas australianas (supermercados incluidos) anticipan la escala de amenazas que se avecinan a nivel global.",
-    "link-1-source": "El País Tecnología · Diciembre 2026",
-    "link-2-label": "Vídeo",
-    "link-2-title": "¿Qué es el 2FA y cómo funciona? (INCIBE)",
-    "link-2-desc": "El Instituto Nacional de Ciberseguridad explica en vídeo, de forma muy visual, qué es la verificación en dos pasos y por qué es una de las medidas más eficaces que cualquier persona puede activar hoy.",
-    "link-2-source": "INCIBE · Canal YouTube",
-    "link-3-label": "Quiz interactivo",
-    "link-3-title": "Test de concienciación en ciberseguridad de INCIBE",
-    "link-3-desc": "Comprueba en pocos minutos cuánto sabes realmente sobre amenazas digitales cotidianas: phishing, contraseñas, privacidad y más.",
-    "link-3-source": "INCIBE · Herramienta interactiva",
+    "link-1-label": "Guía",
+    "link-1-title": "¿Es realmente quien dice ser? Aprende a identificar comunicaciones legítimas",
+    "link-1-desc": "Pautas de INCIBE para comprobar si un mensaje viene de quien dice: mirar la dirección completa del remitente, conocer los canales oficiales y no fiarse solo de la apariencia.",
+    "link-1-source": "INCIBE · Diciembre 2026",
+    "link-2-label": "Guía",
+    "link-2-title": "La fatiga del MFA y la autenticación resistente al phishing",
+    "link-2-desc": "Qué hacer si te llegan avisos de acceso que no has pedido: no aprobar, avisar a IT y cambiar la contraseña. MFA es la verificación en varios pasos; la guía explica también las alternativas que no usan códigos.",
+    "link-2-source": "INCIBE · Diciembre 2026",
+    "link-3-label": "Guía",
+    "link-3-title": "Passkeys: inicia sesión sin contraseñas de forma segura",
+    "link-3-desc": "Cómo funcionan las llaves de acceso, que te permiten entrar con la huella, la cara o el PIN de tu dispositivo, y en qué sistemas y servicios puedes usarlas ya.",
+    "link-3-source": "INCIBE · Septiembre 2026",
     "footer-col-nexters": "Somos Nexters",
     "footer-brand-text": "Tecnología, seguridad y novedades internas, reunidas cada mes para todos los Nexters.",
     "footer-col-editions": "Ediciones",
@@ -1317,7 +1268,7 @@ const I18N = {
     "ck-reject": "Rechazar todas",
     "ck-accept": "Aceptar todas",
     "ck-only-necessary": "Aceptar solo necesarias",
-    "intro": "Cada primer miércoles de mes, NextTech llega con la actualidad en inteligencia artificial y ciberseguridad para que nada te pille por sorpresa. En esta edición #08, Enero 2027: te contamos cómo alguien vació más de 80 millones de dólares de Coinbase el día de Navidad, qué pasó dentro de los entornos de trabajo en la nube de Mistral AI y por qué una auditoría externa acaba de poner en cuestión el control real que tenemos sobre los agentes de IA más avanzados. Somos Nexters, y la mejor defensa siempre empieza por estar informado.",
+    "intro": "Cada primer miércoles de mes, NextTech llega con la actualidad en inteligencia artificial y ciberseguridad para que nada te pille por sorpresa. En esta edición #08, Enero 2027: te contamos cómo una operación coordinada por INTERPOL ha identificado a 5.760 sospechosos de fraude digital, qué pasó dentro de los entornos de trabajo en la nube de Mistral AI y por qué una auditoría externa acaba de poner en cuestión el control real que tenemos sobre los agentes de IA más avanzados. Somos Nexters, y la mejor defensa siempre empieza por estar informado.",
     "ia-link": "Leer el artículo en El País Tecnología <span class=\"arrow\">→</span>",
     "esto-link": "Leer la historia completa <span class=\"arrow\">→</span>",
     "caso-link": "Ver el caso completo <span class=\"arrow\">→</span>",
@@ -1335,18 +1286,18 @@ const I18N = {
     "ia-title": "An External Anthropic Audit Finds That Its AI Agents Can Act Without Any Human Noticing",
     "ia-text": "On 23 December 2026, El País published the results of the first in-depth external study of Anthropic’s AI agents, carried out by the independent organisation METR. The most striking finding: out of 861 simulated situations in which an agent could have alerted a human supervisor, only 2% actually reached a person’s eyes, according to data from El Mundo. For Nexters, this has a direct implication: when we delegate tasks to AI tools, we cannot assume that someone else is watching what they do. Reviewing, validating, and maintaining human control over important decisions is not bureaucracy, it is part of the job.",
     "tag-esto": "In the News",
-    "esto-title": "Coinbase Loses More Than 80 Million Dollars in a Christmas Exploit",
-    "esto-text": "On 25 December 2026, attackers exploited a vulnerability in the Coinbase cryptocurrency exchange platform and stole corporate funds worth more than 86 million dollars in cryptocurrencies, as the company itself confirmed. Coinbase detected the suspicious activity and publicly disclosed the incident. The case is a reminder that holiday periods, when security teams are more relaxed (and attackers are not), are a time of heightened risk for any organisation.",
+    "esto-title": "An INTERPOL Operation Identifies 5,760 Online Fraud Suspects and Seizes About 142 Million Dollars",
+    "esto-text": "Between July and November 2026, Operation HAECHI-VII, coordinated by INTERPOL across 48 jurisdictions, identified 5,760 suspects and seized about 142 million dollars in assets. It targeted frauds such as voice phishing (deception by phone call), romance scams, investment fraud and business email compromise, known as BEC (someone poses as an executive or a supplier to divert a payment). Authorities blocked around 163,000 bank accounts and, in Cambodia, recovered 13 million dollars after a Singaporean company was hit by one of those scams. For Tomonobu Kaya, director of INTERPOL’s Financial Crime and Anti-Corruption Centre, the operation shows once again the importance of coordinated police action in recovering the proceeds of fraud.",
     "tag-caso": "Threat of the Month",
     "caso-title": "An Intruder Accessed Mistral AI’s Work Environments in November and the Company Gave Notice on Christmas Eve",
     "caso-text": "In early November 2026, an unidentified individual accessed a limited number of the so-called 'sandboxes' of Vibe, the Mistral AI assistant that runs programming and office tasks in temporary cloud work environments. According to the French company, depending on the task being executed, those environments could contain source code from the client’s GitHub repositories or files uploaded directly to Vibe. Mistral AI notified affected customers by email during the week of 22 December 2026. According to Xataka, the scope is limited but there are still unknowns about exactly what information was exposed.",
     "tag-consejo": "Tip of the Month",
-    "consejo-title": "Enable Two-Step Verification on Every Account You Can",
-    "consejo-text": "2FA (two-step verification, meaning a second identity check in addition to your password) is the simplest barrier you can put between your accounts and anyone trying to get in without permission. Enable it on your email, your work tools, and any account that has access to sensitive information: most services allow you to do this in under two minutes from the security settings. If someone steals your password, the second factor means that is not enough to get in.",
+    "consejo-title": "Confirm Through Another Channel Before You Pay or Send Data",
+    "consejo-text": "If someone asks you in a hurry for a payment, a change of bank details or a document, check it through a different channel: call a number you already had or ask in person. Replying to the same message does not help, because the person who sent it is the one who answers. It takes thirty seconds and you get on with your day.",
     "tag-reto": "Challenge of the Month",
     "reto-badge": "ACTIVE CHALLENGE",
-    "reto-title": "Check Which Applications Have Access to Your Google or Microsoft Account",
-    "reto-text": "Go to the security settings of your Google or Microsoft account and check which third-party applications have active permissions: revoke access to any that you do not recognise or no longer use. It is a five-minute audit that immediately reduces your exposure.",
+    "reto-title": "New Year Digital Clean-Up: Review Who You Share Files With in OneDrive",
+    "reto-text": "Start 2027 with your OneDrive in order: remove the access that is no longer needed.<ol style=\"margin:10px 0 0;padding-left:20px;\"><li>Open OneDrive in your browser and go to “Shared”.</li><li>Review the files and folders that you have shared.</li><li>Where it no longer applies, open “Manage access” and remove those people or stop sharing.</li></ol>",
     "reto-month": "JANUARY 2027",
     "reto-done": "Have you done it yet? ✓",
     "tag-priv": "Privacy Update",
@@ -1354,29 +1305,26 @@ const I18N = {
     "priv-note": "This section was born with our ISO 27701 privacy certification. Each month, one good practice to protect data, both ours and that of those who trust us.",
     "tag-radar": "On the Radar",
     "radar-title": "What You Cannot Miss",
-    "radar-1-headline": "Operation HAECHI-VII: INTERPOL identifies 5,760 digital fraud suspects and seizes 142 million dollars in five months",
-    "radar-2-headline": "INCIBE warns of Instagram ads that take control of iPhones that have not been updated",
-    "radar-3-headline": "The Netherlands bans Meta glasses for enabling covert recordings and violating privacy",
+    "radar-1-headline": "Open-source projects have already fixed 21,337 flaws found with Anthropic’s AI scanner since October",
+    "radar-2-headline": "WhatsApp starts strengthening the encryption of one-to-one chats so they stay private once quantum computers exist",
+    "radar-3-headline": "Europol coordinates the first broad international action against the Akira ransomware group (data hijacking for ransom): one arrest and infrastructure taken down",
     "radar-4-headline": "WhatsApp launches Scam Alert, a tool that detects possible scams in messages from unknown contacts",
-    "tag-phishing": "🎯 Test Your Eye — Quiz of the Month",
-    "phishing-title": "Would You Spot This Email Before Clicking?",
-    "phishing-intro": "This is the type of email attackers use. It has all the ingredients: urgency, an apparently legitimate sender, and a tempting link. Would you know it was fake?",
-    "phishing-question": "Is this email legitimate or a phishing attempt?",
-    "phishing-btn-yes": "⚠️ It’s phishing — I wouldn’t click",
-    "phishing-btn-no": "✅ Looks legitimate — I would click",
+    "tag-phishing": "🎯 Put Your Eye to the Test",
+    "phishing-title": "Four Everyday Situations: What Would You Do?",
+    "phishing-intro": "Four messages like the ones you might receive any day. Examine each one, decide what you would do and take away a simple habit. A hint: not all of them are a trick.",
     "tag-links": "In Case You Want to Fall Down the Rabbit Hole",
-    "link-1-label": "Article",
-    "link-1-title": "Australia, Testing Ground for the Cyberattacks to Come",
-    "link-1-desc": "An analysis by El País on how attacks on Australian critical infrastructure (supermarkets included) anticipate the scale of threats approaching at a global level.",
-    "link-1-source": "El País Tecnología · December 2026",
-    "link-2-label": "Video",
-    "link-2-title": "What Is 2FA and How Does It Work? (INCIBE)",
-    "link-2-desc": "The National Cybersecurity Institute explains in a video, in a very visual way, what two-step verification is and why it is one of the most effective measures any person can enable today.",
-    "link-2-source": "INCIBE · YouTube Channel",
-    "link-3-label": "Interactive quiz",
-    "link-3-title": "INCIBE Cybersecurity Awareness Test",
-    "link-3-desc": "Check in just a few minutes how much you really know about everyday digital threats: phishing, passwords, privacy, and more.",
-    "link-3-source": "INCIBE · Interactive tool",
+    "link-1-label": "Guide",
+    "link-1-title": "Is It Really Who It Claims to Be? Learn to Identify Legitimate Messages (in Spanish)",
+    "link-1-desc": "INCIBE’s guidelines for checking whether a message comes from who it claims: look at the sender’s full address, know the official channels and do not rely on appearance alone.",
+    "link-1-source": "INCIBE · December 2026",
+    "link-2-label": "Guide",
+    "link-2-title": "MFA Fatigue and Phishing-Resistant Authentication (in Spanish)",
+    "link-2-desc": "What to do if you receive access prompts you did not request: do not approve, tell IT and change your password. MFA is multi-factor authentication; the guide also explains the alternatives that do not use codes.",
+    "link-2-source": "INCIBE · December 2026",
+    "link-3-label": "Guide",
+    "link-3-title": "Passkeys: Sign In Securely Without Passwords (in Spanish)",
+    "link-3-desc": "How passkeys work, letting you sign in with your fingerprint, your face or your device PIN, and on which systems and services you can already use them.",
+    "link-3-source": "INCIBE · September 2026",
     "footer-col-nexters": "We Are Nexters",
     "footer-brand-text": "Technology, security, and internal news, brought together every month for all Nexters.",
     "footer-col-editions": "Editions",
@@ -1408,7 +1356,7 @@ const I18N = {
     "ck-reject": "Reject all",
     "ck-accept": "Accept all",
     "ck-only-necessary": "Accept necessary only",
-    "intro": "Every first Wednesday of the month, NextTech arrives with the latest in artificial intelligence and cybersecurity so that nothing catches you off guard. In this edition #08, January 2027: we tell you how someone drained more than 80 million dollars from Coinbase on Christmas Day, what happened inside Mistral AI’s cloud work environments, and why an external audit has just called into question the real control we have over the most advanced AI agents. We are Nexters, and the best defence always starts with being informed.",
+    "intro": "Every first Wednesday of the month, NextTech arrives with the latest in artificial intelligence and cybersecurity so that nothing catches you off guard. In this edition #08, January 2027: we tell you how an operation coordinated by INTERPOL has identified 5,760 online fraud suspects, what happened inside Mistral AI’s cloud work environments, and why an external audit has just called into question the real control we have over the most advanced AI agents. We are Nexters, and the best defence always starts with being informed.",
     "ia-link": "Read the article on El País Tecnología <span class=\"arrow\">→</span>",
     "esto-link": "Read the full story <span class=\"arrow\">→</span>",
     "caso-link": "See the full case <span class=\"arrow\">→</span>",
@@ -1426,18 +1374,18 @@ const I18N = {
     "ia-title": "Un audit externe d’Anthropic révèle que ses agents d’IA peuvent agir sans qu’aucun humain ne s’en aperçoive",
     "ia-text": "Le 23 décembre 2026, El País a publié les résultats de la première étude externe approfondie sur les agents d’IA d’Anthropic, réalisée par l’organisation indépendante METR. La découverte la plus frappante : sur 861 situations simulées dans lesquelles un agent aurait pu alerter un superviseur humain, seulement 2 % sont réellement parvenues aux yeux d’une personne, selon les données d’El Mundo. Pour les Nexters, cela a une implication directe : lorsque nous déléguons des tâches à des outils d’IA, nous ne pouvons pas supposer que quelqu’un d’autre surveille ce qu’ils font. Vérifier, valider et maintenir le contrôle humain sur les décisions importantes n’est pas de la bureaucratie, c’est une partie du travail.",
     "tag-esto": "Ce qui s’est passé",
-    "esto-title": "Coinbase perd plus de 80 millions de dollars dans un exploit de Noël",
-    "esto-text": "Le 25 décembre 2026, des attaquants ont exploité une vulnérabilité sur la plateforme d’échange de cryptomonnaies Coinbase et ont soustrait des fonds d’entreprise d’une valeur de plus de 86 millions de dollars en cryptomonnaies, selon la confirmation de l’entreprise elle-même. Coinbase a détecté l’activité suspecte et a informé le public de l’incident. Cette affaire rappelle que les périodes de fêtes, lorsque les équipes de sécurité sont plus au repos (et les attaquants, eux, ne le sont pas), constituent un moment de risque élevé pour toute organisation.",
+    "esto-title": "Une opération d’INTERPOL identifie 5 760 suspects de fraude en ligne et saisit environ 142 millions de dollars",
+    "esto-text": "Entre juillet et novembre 2026, l’opération HAECHI-VII, coordonnée par INTERPOL dans 48 juridictions, a permis d’identifier 5 760 suspects et de saisir environ 142 millions de dollars d’actifs. Elle visait des fraudes comme l’hameçonnage vocal (tromperie par appel téléphonique), les arnaques sentimentales, les fraudes à l’investissement ou la compromission de messagerie professionnelle, appelée BEC (quelqu’un se fait passer pour un dirigeant ou un fournisseur afin de détourner un paiement). Les autorités ont bloqué environ 163 000 comptes bancaires et, au Cambodge, récupéré 13 millions de dollars après qu’une entreprise singapourienne a été victime de l’une de ces arnaques. Pour Tomonobu Kaya, directeur du centre de lutte contre la criminalité financière et la corruption d’INTERPOL, l’opération montre une fois de plus l’importance d’une action policière coordonnée pour récupérer l’argent des fraudes.",
     "tag-caso": "Menace du mois",
     "caso-title": "Un intrus a pénétré dans les environnements de travail de Mistral AI en novembre et l’entreprise l’a annoncé la veille de Noël",
     "caso-text": "Début novembre 2026, une personne non identifiée a accédé à un nombre limité de ce que l’on appelle les « sandboxes » de Vibe, l’assistant de Mistral AI qui exécute des tâches de programmation et de bureautique dans des environnements de travail temporaires dans le cloud. Selon l’entreprise française, en fonction de la tâche en cours d’exécution, ces environnements pouvaient contenir du code source provenant de dépôts GitHub du client ou des fichiers téléversés directement dans Vibe. Mistral AI a notifié les clients concernés par e-mail durant la semaine du 22 décembre 2026. Selon Xataka, la portée est limitée, mais des interrogations subsistent quant aux informations concrètes qui ont été exposées.",
     "tag-consejo": "Conseil du mois",
-    "consejo-title": "Activez la vérification en deux étapes sur tous les comptes que vous pouvez",
-    "consejo-text": "Le 2FA (vérification en deux étapes, c’est-à-dire une seconde vérification d’identité en plus du mot de passe) est la barrière la plus simple que vous puissiez placer entre vos comptes et toute personne souhaitant y accéder sans permission. Activez-la sur votre messagerie, sur vos outils de travail et sur tout compte ayant accès à des informations sensibles : la plupart des services le permettent en moins de deux minutes depuis les paramètres de sécurité. Si quelqu’un vole votre mot de passe, le second facteur fait en sorte que cela ne soit pas suffisant pour accéder à votre compte.",
+    "consejo-title": "Confirmez par un autre canal avant de payer ou d’envoyer des données",
+    "consejo-text": "Si l’on vous demande dans l’urgence un paiement, un changement de coordonnées bancaires ou un document, vérifiez par un autre canal : appelez un numéro que vous aviez déjà ou demandez en personne. Répondre au même message ne sert à rien, car c’est son expéditeur qui vous répondra. Trente secondes de vérification, et vous poursuivez votre journée.",
     "tag-reto": "Le défi du mois",
     "reto-badge": "DÉFI ACTIF",
-    "reto-title": "Vérifiez quelles applications ont accès à votre compte Google ou Microsoft",
-    "reto-text": "Accédez aux paramètres de sécurité de votre compte Google ou Microsoft et vérifiez quelles applications tierces disposent d’autorisations actives : révoquez l’accès à toute application que vous ne reconnaissez pas ou que vous n’utilisez plus. C’est un audit de cinq minutes qui réduit immédiatement votre surface d’exposition.",
+    "reto-title": "Ménage numérique du Nouvel An : vérifiez avec qui vous partagez des fichiers dans OneDrive",
+    "reto-text": "Commencez 2027 avec un OneDrive à jour : retirez les accès qui ne sont plus nécessaires.<ol style=\"margin:10px 0 0;padding-left:20px;\"><li>Ouvrez OneDrive dans le navigateur et allez dans « Partagé ».</li><li>Passez en revue les fichiers et dossiers que vous avez partagés.</li><li>Là où ce n’est plus utile, ouvrez « Gérer l’accès » et retirez ces personnes ou arrêtez le partage.</li></ol>",
     "reto-month": "JANVIER 2027",
     "reto-done": "Vous l’avez déjà fait ? ✓",
     "tag-priv": "Confidentialité en direct",
@@ -1445,29 +1393,26 @@ const I18N = {
     "priv-note": "Cette rubrique est née avec notre certification ISO 27701 en matière de confidentialité. Chaque mois, une bonne pratique pour protéger les données, les nôtres et celles des personnes qui nous font confiance.",
     "tag-radar": "Dans le radar",
     "radar-title": "Ce que vous ne pouvez pas manquer",
-    "radar-1-headline": "Opération HAECHI-VII : INTERPOL identifie 5 760 suspects de fraude numérique et confisque 142 millions de dollars en cinq mois",
-    "radar-2-headline": "L’INCIBE alerte sur des publicités Instagram qui prennent le contrôle d’iPhones non mis à jour",
-    "radar-3-headline": "Les Pays-Bas interdisent les lunettes de Meta pour avoir facilité des enregistrements dissimulés et violé la vie privée",
+    "radar-1-headline": "Les projets de logiciels libres ont déjà corrigé 21 337 failles détectées avec le scanner d’IA d’Anthropic depuis octobre",
+    "radar-2-headline": "WhatsApp commence à renforcer le chiffrement des conversations individuelles pour qu’elles restent privées lorsque les ordinateurs quantiques existeront",
+    "radar-3-headline": "Europol coordonne la première grande action internationale contre le groupe de rançongiciel Akira (prise en otage de données contre rançon) : une arrestation et une infrastructure démantelée",
     "radar-4-headline": "WhatsApp lance Scam Alert, un outil qui détecte les escroqueries potentielles dans les messages de personnes inconnues",
-    "tag-phishing": "🎯 Testez votre œil — Test du mois",
-    "phishing-title": "Détecteriez-vous cet e-mail avant de cliquer ?",
-    "phishing-intro": "Voici le type d’e-mail qu’utilisent les attaquants. Il réunit tous les ingrédients : urgence, expéditeur apparemment légitime et un lien tentant. Sauriez-vous qu’il est faux ?",
-    "phishing-question": "Cet e-mail est-il légitime ou une tentative de phishing ?",
-    "phishing-btn-yes": "⚠️ C’est du phishing — Je ne cliquerais pas",
-    "phishing-btn-no": "✅ Cela semble légitime — Je cliquerais",
+    "tag-phishing": "🎯 Mettez votre œil à l’épreuve",
+    "phishing-title": "Quatre situations du quotidien : que feriez-vous ?",
+    "phishing-intro": "Quatre messages comme ceux que vous pouvez recevoir n’importe quel jour. Examinez chacun, décidez de ce que vous feriez et retenez une habitude simple. Un indice : tous ne sont pas un piège.",
     "tag-links": "Pour ceux qui veulent aller plus loin",
-    "link-1-label": "Article",
-    "link-1-title": "L’Australie, terrain d’essai des cyberattaques à venir",
-    "link-1-desc": "Une analyse d’El País sur la façon dont les attaques contre les infrastructures critiques australiennes (supermarchés inclus) anticipent l’ampleur des menaces qui se profilent à l’échelle mondiale.",
-    "link-1-source": "El País Tecnología · Décembre 2026",
-    "link-2-label": "Vidéo",
-    "link-2-title": "Qu’est-ce que le 2FA et comment fonctionne-t-il ? (INCIBE)",
-    "link-2-desc": "L’Institut national de cybersécurité explique en vidéo, de manière très visuelle, ce qu’est la vérification en deux étapes et pourquoi c’est l’une des mesures les plus efficaces que chacun peut activer dès aujourd’hui.",
-    "link-2-source": "INCIBE · Chaîne YouTube",
-    "link-3-label": "Quiz interactif",
-    "link-3-title": "Test de sensibilisation à la cybersécurité de l’INCIBE",
-    "link-3-desc": "Vérifiez en quelques minutes ce que vous savez réellement sur les menaces numériques du quotidien : phishing, mots de passe, confidentialité et bien plus encore.",
-    "link-3-source": "INCIBE · Outil interactif",
+    "link-1-label": "Guide",
+    "link-1-title": "Est-ce vraiment la personne qu’elle prétend être ? Apprenez à reconnaître les messages légitimes (en espagnol)",
+    "link-1-desc": "Les repères de l’INCIBE pour vérifier si un message vient bien de qui il prétend : regarder l’adresse complète de l’expéditeur, connaître les canaux officiels et ne pas se fier à la seule apparence.",
+    "link-1-source": "INCIBE · Décembre 2026",
+    "link-2-label": "Guide",
+    "link-2-title": "La fatigue MFA et l’authentification résistante à l’hameçonnage (en espagnol)",
+    "link-2-desc": "Que faire si vous recevez des demandes d’accès que vous n’avez pas lancées : ne pas approuver, prévenir le service informatique et changer le mot de passe. MFA désigne l’authentification multifacteur ; le guide explique aussi les solutions qui n’utilisent pas de codes.",
+    "link-2-source": "INCIBE · Décembre 2026",
+    "link-3-label": "Guide",
+    "link-3-title": "Passkeys : connectez-vous en toute sécurité sans mot de passe (en espagnol)",
+    "link-3-desc": "Comment fonctionnent les clés d’accès, qui permettent de se connecter avec l’empreinte, le visage ou le code PIN de l’appareil, et sur quels systèmes et services vous pouvez déjà les utiliser.",
+    "link-3-source": "INCIBE · Septembre 2026",
     "footer-col-nexters": "Nous sommes Nexters",
     "footer-brand-text": "Technologie, sécurité et actualités internes, réunies chaque mois pour tous les Nexters.",
     "footer-col-editions": "Éditions",
@@ -1499,7 +1444,7 @@ const I18N = {
     "ck-reject": "Tout refuser",
     "ck-accept": "Tout accepter",
     "ck-only-necessary": "Accepter uniquement les nécessaires",
-    "intro": "Chaque premier mercredi du mois, NextTech arrive avec l’actualité en intelligence artificielle et en cybersécurité pour que rien ne vous prenne par surprise. Dans cette édition #08, Janvier 2027 : nous vous racontons comment quelqu’un a vidé plus de 80 millions de dollars de Coinbase le jour de Noël, ce qui s’est passé à l’intérieur des environnements de travail dans le cloud de Mistral AI et pourquoi un audit externe vient de remettre en question le contrôle réel que nous avons sur les agents d’IA les plus avancés. Nous sommes Nexters, et la meilleure défense commence toujours par être informé.",
+    "intro": "Chaque premier mercredi du mois, NextTech arrive avec l’actualité en intelligence artificielle et en cybersécurité pour que rien ne vous prenne par surprise. Dans cette édition #08, Janvier 2027 : nous vous racontons comment une opération coordonnée par INTERPOL a permis d’identifier 5 760 suspects de fraude en ligne, ce qui s’est passé à l’intérieur des environnements de travail dans le cloud de Mistral AI et pourquoi un audit externe vient de remettre en question le contrôle réel que nous avons sur les agents d’IA les plus avancés. Nous sommes Nexters, et la meilleure défense commence toujours par être informé.",
     "ia-link": "Lire l’article sur El País Tecnología <span class=\"arrow\">→</span>",
     "esto-link": "Lire l’histoire complète <span class=\"arrow\">→</span>",
     "caso-link": "Voir le cas complet <span class=\"arrow\">→</span>",
@@ -1655,5 +1600,6 @@ function drawParticles() {
 
 </script>
 <script src="/editions-nav.js" defer></script>
+<script src="/assets/reto/v1/reto.js" defer></script>
 </body>
 </html>

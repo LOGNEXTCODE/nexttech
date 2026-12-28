@@ -1,0 +1,134 @@
+/* Reto «Pon a prueba tu ojo» · estilos v1 · NextTech (LOGNEXT)
+   Todo va bajo .reto. Tema oscuro por defecto; el claro sigue a body.light,
+   la misma clase que usa el resto de la edición. */
+.reto {
+  --r-fg: #ecebf7; --r-mut: #b9b6d3; --r-panel: rgba(200,150,255,.07); --r-line: rgba(200,150,255,.28);
+  --r-acc: #C896FF; --r-acc-fg: #12002b; --r-ok: #64F07D; --r-ko: #FF9A7D; --r-warn: #FFD166;
+  --s-bg: #1e1e26; --s-bar: #2a2a35; --s-fg: #f1f1f6; --s-mut: #b0b0bf; --s-line: #3b3b49; --s-burbuja: #30303c; --s-app: #9db8ff;
+  margin-top: 18px; color: var(--r-fg); font-size: 14.5px; line-height: 1.55; text-align: left;
+}
+body.light .reto {
+  --r-fg: #000029; --r-mut: #4b4b6b; --r-panel: #f6f0fd; --r-line: #cdb5ea;
+  --r-acc: #6A28AA; --r-acc-fg: #ffffff; --r-ok: #1A7A38; --r-ko: #B3300A; --r-warn: #8a5a00;
+  --s-bg: #ffffff; --s-bar: #f1f0f5; --s-fg: #1f1e2b; --s-mut: #5d5c70; --s-line: #dedce8; --s-burbuja: #eeedf6; --s-app: #1b4fb5;
+}
+.reto *, .reto *::before, .reto *::after { box-sizing: border-box; }
+:where(.reto) button { font: inherit; color: inherit; cursor: pointer; }
+.reto :focus-visible { outline: 2px solid var(--r-acc); outline-offset: 2px; }
+.reto [data-foco]:focus { outline: none; }
+
+.reto-inicio { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 20px 22px; background: var(--r-panel); border: 1px solid var(--r-line); border-radius: 6px; }
+.reto-meta { margin: 0; color: var(--r-mut); font-size: 13px; letter-spacing: .3px; }
+
+.reto-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 4px; border: 1px solid var(--r-line); background: transparent; font-weight: 600; font-size: 14px; }
+.reto-btn:hover { border-color: var(--r-acc); }
+.reto-btn--pri { background: var(--r-acc); border-color: var(--r-acc); color: var(--r-acc-fg); }
+.reto-btn--pri:hover { filter: brightness(1.08); }
+.reto-btn--txt { border-color: transparent; color: var(--r-mut); font-weight: 500; padding-inline: 6px; }
+.reto-btn[aria-pressed="true"] { border-color: var(--r-acc); color: var(--r-acc); }
+.reto-mini { min-height: 32px; padding: 4px 10px; border: 1px solid var(--r-line); border-radius: 4px; background: transparent; font-size: 12px; color: var(--r-mut); }
+.reto-mini:hover { color: var(--r-fg); border-color: var(--r-acc); }
+.reto-acc { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.reto-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.reto-cuenta { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--r-acc); }
+.reto-util { display: flex; gap: 8px; }
+.reto-progreso { height: 6px; margin: 10px 0 14px; border-radius: 3px; background: var(--r-line); overflow: hidden; }
+.reto-progreso span { display: block; height: 100%; background: var(--r-acc); border-radius: 3px; transition: width .3s ease; }
+.reto-pasos { list-style: none; display: flex; gap: 8px; margin: 0 0 18px; padding: 0; }
+.reto-pasos li { flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--r-line); border-radius: 4px; font-size: 13px; font-weight: 600; color: var(--r-mut); }
+.reto-pasos li span { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid currentColor; font-size: 12px; }
+.reto-pasos li.es-actual { color: var(--r-fg); border-color: var(--r-acc); background: var(--r-panel); }
+.reto-pasos li.es-actual span { background: var(--r-acc); border-color: var(--r-acc); color: var(--r-acc-fg); }
+.reto-pasos li.es-hecho { color: var(--r-ok); }
+
+.reto-titulo { margin: 0 0 6px; font-size: 19px; line-height: 1.3; font-weight: 700; color: var(--r-fg); }
+.reto-contexto { margin: 0 0 16px; color: var(--r-mut); }
+.reto-dos { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.reto-lado { min-width: 0; }
+.reto-ayuda, .reto-pregunta { margin: 0 0 8px; font-weight: 600; }
+.reto-pregunta { font-size: 16px; }
+.reto-contador { margin: 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--r-mut); }
+.reto-vivo { min-height: 20px; }
+.reto-nota-b, .reto-pista { margin: 0 0 10px; padding: 10px 12px; border-left: 3px solid var(--r-line); background: var(--r-panel); border-radius: 0 4px 4px 0; }
+.reto-nota-b.es-senal { border-left-color: var(--r-ko); }
+.reto-nota-b.es-bien { border-left-color: var(--r-ok); }
+.reto-pista { border-left-color: var(--r-warn); }
+
+/* ── Simulaciones ───────────────────────────────────────────────────────── */
+.reto-sim { background: var(--s-bg); color: var(--s-fg); border: 1px solid var(--s-line); border-radius: 8px; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; line-height: 1.5; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.reto-barra { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: var(--s-bar); border-bottom: 1px solid var(--s-line); font-size: 12px; color: var(--s-mut); }
+.reto-app { font-weight: 700; color: var(--s-app); }
+.reto-cab { padding: 8px; border-bottom: 1px solid var(--s-line); display: grid; gap: 2px; }
+.reto-cuerpo { padding: 8px; display: grid; gap: 2px; }
+.reto-b { display: block; width: 100%; text-align: left; padding: 7px 9px; border: 1px dashed var(--s-line); border-radius: 5px; background: transparent; position: relative; }
+.reto-b:hover { border-color: var(--s-mut); background: rgba(127,127,160,.12); }
+.reto-b.es-actual { border-style: solid; }
+.reto-b.es-senal { border-color: var(--r-ko); background: rgba(255,120,80,.12); }
+.reto-b.es-bien { border-color: var(--r-ok); background: rgba(70,200,110,.12); }
+.reto-b.es-neutro { border-color: var(--s-line); }
+.reto-b--remitente, .reto-b--contacto, .reto-b--archivo { display: flex; align-items: center; gap: 10px; }
+.reto-avatar, .reto-doc { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #5b5fc7; color: #fff; font-weight: 700; font-size: 13px; }
+.reto-doc { border-radius: 5px; background: #185abd; }
+.reto-dir { display: block; color: var(--s-mut); font-size: 12px; overflow-wrap: anywhere; }
+.reto-eti { color: var(--s-mut); font-size: 12px; margin-right: 4px; }
+.reto-b--qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.reto-qr { width: 132px; height: 132px; border-radius: 4px; }
+.reto-qr-pie { font-size: 12px; color: var(--s-mut); text-align: center; }
+.reto-b--archivo { border: 1px solid var(--s-line); margin: 4px 0; }
+.reto-b--firma { color: var(--s-mut); }
+.reto-b--aviso { background: rgba(255,200,80,.16); font-size: 12.5px; }
+.reto-chapa { margin-left: auto; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--s-mut); font-size: 11px; color: var(--s-mut); }
+.reto-sim--chat .reto-b--msg { width: auto; max-width: 92%; justify-self: start; background: var(--s-burbuja); border-radius: 4px 12px 12px 12px; padding: 8px 12px; }
+.reto-sim--chat .reto-b--msg.es-senal { background: rgba(255,120,80,.16); }
+.reto-hora { display: block; font-size: 11px; color: var(--s-mut); }
+.reto-sim--movil { max-width: 300px; margin: 0 auto; border-radius: 28px; padding: 12px 10px 22px; background: #0c0c12; border: 3px solid #2c2c36; color: #f2f2f7; --s-fg: #f2f2f7; --s-mut: #b4b4c4; --s-line: #3a3a48; }
+.reto-estado { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 10px; font-size: 12px; }
+.reto-estado .reto-b { width: auto; font-weight: 700; font-size: 20px; padding: 2px 8px; }
+.reto-cobertura { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.reto-cobertura i { width: 3px; background: currentColor; border-radius: 1px; }
+.reto-cobertura i:nth-child(1) { height: 4px; } .reto-cobertura i:nth-child(2) { height: 7px; } .reto-cobertura i:nth-child(3) { height: 10px; }
+.reto-cobertura b { width: 20px; height: 10px; margin-left: 6px; border: 1px solid currentColor; border-radius: 3px; background: linear-gradient(currentColor, currentColor) left / 70% 100% no-repeat; }
+.reto-notif { background: #23232e; border-radius: 16px; }
+.reto-sim--movil .reto-cab { border-bottom-color: #3a3a48; }
+.reto-b--contador { font-size: 12px; color: var(--s-mut); }
+.reto-b--dato .reto-eti { display: block; margin: 0; }
+.reto-b--botones { display: flex; gap: 8px; }
+.reto-falso { flex: 1; text-align: center; padding: 9px 6px; border-radius: 10px; background: #34344a; font-weight: 600; font-size: 13px; }
+.reto-falso:first-child { background: #3a6cf0; }
+
+/* ── Decide / Aprende ───────────────────────────────────────────────────── */
+.reto-opciones { display: grid; gap: 8px; margin-bottom: 10px; }
+.reto-op { display: flex; gap: 12px; align-items: flex-start; width: 100%; min-height: 48px; text-align: left; padding: 11px 13px; border: 1px solid var(--r-line); border-radius: 6px; background: var(--r-panel); }
+.reto-op:hover:not(:disabled) { border-color: var(--r-acc); }
+.reto-op:disabled { cursor: default; opacity: .62; }
+.reto-op.es-ok, .reto-op.es-ko { opacity: 1; }
+.reto-op.es-ok { border-color: var(--r-ok); }
+.reto-op.es-ko { border-color: var(--r-ko); }
+.reto-letra { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1px solid currentColor; font-weight: 700; font-size: 12px; }
+.reto-op.es-ok .reto-letra, .reto-correcta .reto-letra { background: var(--r-ok); border-color: var(--r-ok); color: #06210d; }
+body.light .reto-op.es-ok .reto-letra, body.light .reto-correcta .reto-letra { color: #fff; }
+.reto-op.es-ko .reto-letra { color: var(--r-ko); }
+.reto-porque { display: block; margin-top: 6px; font-size: 13.5px; }
+.reto-op.es-ok .reto-porque strong { color: var(--r-ok); }
+.reto-op.es-ko .reto-porque strong { color: var(--r-ko); }
+.reto-correcta { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 12px; padding: 11px 13px; border: 1px solid var(--r-ok); border-radius: 6px; font-weight: 600; }
+.reto-aprende { margin: 0 0 14px; }
+.reto-sub { margin: 0 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--r-mut); }
+.reto-claves, .reto-habitos { margin: 0 0 14px; padding-left: 20px; }
+.reto-claves li, .reto-habitos li { margin-bottom: 6px; }
+.reto-habito { padding: 12px 14px; border: 1px solid var(--r-acc); border-radius: 6px; background: var(--r-panel); font-weight: 600; }
+.reto-habito span { display: block; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 500; color: var(--r-acc); }
+.reto-fin { padding: 22px; background: var(--r-panel); border: 1px solid var(--r-line); border-radius: 6px; }
+.reto-paso-t { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+.reto-nota { margin: 0 0 16px; color: var(--r-mut); }
+.reto-error { margin: 0; color: var(--r-mut); }
+
+@media (max-width: 760px) {
+  .reto-dos { grid-template-columns: 1fr; gap: 16px; }
+  .reto-pasos li { padding: 7px 6px; font-size: 12px; gap: 6px; justify-content: center; }
+  .reto-titulo { font-size: 17px; }
+  .reto-acc .reto-btn { flex: 1 1 auto; justify-content: center; }
+  .reto-top { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .reto-progreso span { transition: none; } }
