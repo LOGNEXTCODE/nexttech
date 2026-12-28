@@ -9,7 +9,7 @@ Publicación mensual de ciberseguridad y tecnología para LOGNEXT. Publicada en 
 
 El **miércoles exactamente 14 días antes del primer miércoles** de cada mes, GitHub Actions ejecuta automáticamente el pipeline de generación (ventana de revisión de 14 días naturales = 10 laborables). Si ese día el cron llega tarde o la generación falla, se genera en la siguiente pasada mientras la carpeta de la edición no exista, y si falla llega un correo de aviso al revisor. El envío a toda la organización es **manual el primer miércoles**:
 
-1. **Scraper** — Lee RSS de INCIBE, El País Tech, Xataka, El Mundo, The Hacker News, Bleeping Computer (CCN-CERT e Hispasec siguen configuradas, pero hoy no aportan artículos)
+1. **Scraper** — Lee RSS de INCIBE, El País Tech, Xataka, El Mundo, The Hacker News, Bleeping Computer (Hispasec sigue configurada, pero no publica desde octubre de 2026; CCN-CERT está desactivada)
 2. **Claude API** — Selecciona noticias, redacta el contenido con tono cercano y humor
 3. **GitHub Pages** — Publica la edición en nexttech.lognext.com/XX automáticamente
 4. **Mailer** — Envía el borrador a revisión vía Microsoft Graph API
@@ -59,7 +59,7 @@ El **miércoles exactamente 14 días antes del primer miércoles** de cada mes, 
 
 ### 🔴 Fuentes oficiales (máxima prioridad)
 - **INCIBE** — avisos de INCIBE-CERT, incibe.es (Instituto Nacional de Ciberseguridad)
-- **CCN-CERT** — ccn-cert.cni.es (Centro Criptológico Nacional). Sin feed accesible desde diciembre de 2026: la web bloquea a los robots
+- **CCN-CERT** — ccn-cert.cni.es (Centro Criptológico Nacional). Desactivada desde diciembre de 2026: la web bloquea a los robots y no hay feed accesible
 - **ENISA** — enisa.europa.eu (Agencia Europea de Ciberseguridad)
 
 ### 📰 Medios especializados

@@ -61,7 +61,7 @@ nexttech/
 
 **Pipeline mensual automático:**
 
-1. GitHub Actions → scraper.py (RSS INCIBE, CCN-CERT, El País, Xataka, etc.)
+1. GitHub Actions → scraper.py (RSS INCIBE, The Hacker News, El País, Xataka, etc.)
 1. Claude API → genera contenido con tono cercano
 1. GitHub Pages → guarda la edición en nexttech.lognext.com/XX (accesible por URL directa; la PORTADA no cambia)
 1. Microsoft Graph API → borrador a sistemas@lognext.com + miguel.aparicio@lognext.com (07:00 UTC)
@@ -332,9 +332,9 @@ KPIs objetivo:
 
 - **INCIBE** — avisos de INCIBE-CERT (`incibe.es/incibe-cert/alerta-temprana/avisos/feed`;
   el feed general `incibe.es/feed` dejó de existir)
-- **CCN-CERT** — ccn-cert.cni.es. **Sin feed accesible desde dic-2026**: toda la web
-  responde 403 a los robots (control antibots). Sigue en `scraper.py`, pero no aporta
-  artículos; el correo de revisión lo avisa en cada generación.
+- **CCN-CERT** — ccn-cert.cni.es. **Desactivada desde dic-2026**: toda la web
+  responde 403 a los robots (control antibots). Está comentada en `scraper.py`
+  con el motivo; no se intenta saltar ese control.
 
 ### 📰 Medios especializados
 

@@ -21,12 +21,16 @@ SOURCES = [
         "category": "seguridad",
         "priority": 1,
     },
-    {
-        "name": "CCN-CERT",
-        "url": "https://www.ccn-cert.cni.es/rss.html",
-        "category": "seguridad",
-        "priority": 1,
-    },
+    # CCN-CERT: DESACTIVADA en diciembre de 2026. Toda la web ccn-cert.cni.es
+    # responde HTTP 403 a los robots (control antibots con reto de JavaScript) y
+    # ccn.cni.es no publica RSS. No se intenta saltar ese control. Para
+    # reactivarla, comprueba antes que la dirección devuelve un feed.
+    # {
+    #     "name": "CCN-CERT",
+    #     "url": "https://www.ccn-cert.cni.es/rss.html",
+    #     "category": "seguridad",
+    #     "priority": 1,
+    # },
     # Medios internacionales de seguridad
     {
         "name": "The Hacker News",
@@ -271,7 +275,7 @@ def validate_freshness(articles: List[Dict]) -> Dict:
     if len(security) < 3:
         warnings.append(
             f"Solo {len(security)} artículos de seguridad — "
-            f"posible caída de INCIBE/CCN-CERT/THN"
+            f"posible caída de INCIBE/THN"
         )
     if not articles:
         warnings.append("Sin artículos — scraping completamente fallido")
