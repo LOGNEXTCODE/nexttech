@@ -66,16 +66,23 @@ jobs:
 
       - name: 📅 Verificar ventana de generación (desde 14 días antes del primer miércoles)
         id: check_date
+        # Lo que se escribe a mano al lanzar el workflow entra por variables de
+        # entorno y se valida: nunca se incrusta tal cual en el script.
+        env:
+          EVENTO:    ${{ github.event_name }}
+          PUB_INPUT: ${{ github.event.inputs.publication_date }}
         run: |
           HOY=$(date -u +%Y-%m-%d)
           # PUBLICATION_DATE: ÚNICA fuente de la fecha de publicación para todo
           # el pipeline. El calendario (primer miércoles, −14 días y número de
           # edición) se calcula solo en pubdate.py; los scripts Python leen la
           # fecha vía pubdate.publication_date().
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] \
-             && [ -n "${{ github.event.inputs.publication_date }}" ] \
-             && [ "${{ github.event.inputs.publication_date }}" != "auto" ]; then
-            PUB_DATE="${{ github.event.inputs.publication_date }}"
+          PUB_INPUT="$(echo "$PUB_INPUT" | tr -d '[:space:]')"
+          if [ "$EVENTO" = "workflow_dispatch" ] && [ -n "$PUB_INPUT" ] && [ "$PUB_INPUT" != "auto" ]; then
+            if ! [[ "$PUB_INPUT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+              echo "::error::Fecha de publicación inválida: se espera YYYY-MM-DD (ej.: 2027-01-06) o 'auto'."; exit 1
+            fi
+            PUB_DATE="$PUB_INPUT"
           else
             PUB_DATE=$(python3 pubdate.py proxima "$HOY")
           fi
@@ -87,7 +94,7 @@ jobs:
           echo "edition=$EDITION"             >> $GITHUB_OUTPUT
           echo "Hoy: $HOY · publicación: $PUB_DATE ($PUB_LABEL) · edición #$EDITION · generación prevista: $GEN_DATE"
           # Las fechas YYYY-MM-DD se comparan como texto: el orden es el mismo.
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "$EVENTO" = "workflow_dispatch" ]; then
             echo "Lanzamiento manual — se ignora la ventana de fechas."
             echo "skip=false" >> $GITHUB_OUTPUT
           elif [[ "$HOY" < "$GEN_DATE" ]]; then
@@ -117,14 +124,20 @@ jobs:
       - name: 🔢 Calcular número de edición
         if: steps.check_date.outputs.skip == 'false'
         id: edition
+        env:
+          ED_INPUT: ${{ github.event.inputs.edition_number }}
+          ED_AUTO:  ${{ steps.check_date.outputs.edition }}
         run: |
-          if [ "${{ github.event.inputs.edition_number }}" = "auto" ] || [ -z "${{ github.event.inputs.edition_number }}" ]; then
+          ED_INPUT="$(echo "$ED_INPUT" | tr -d '[:space:]')"
+          if [ -z "$ED_INPUT" ] || [ "$ED_INPUT" = "auto" ]; then
             # Numeración por MES DE PUBLICACIÓN (no de generación): #01 = Junio 2026.
             # Ej.: generado el 23-dic-2026 → publicación 6-ene-2027 → #08.
             # La calcula pubdate.py en el paso anterior.
-            EDITION_STR="${{ steps.check_date.outputs.edition }}"
+            EDITION_STR="$ED_AUTO"
+          elif [[ "$ED_INPUT" =~ ^[0-9]{1,2}$ ]]; then
+            EDITION_STR=$(printf '%02d' "$((10#$ED_INPUT))")   # acepta 8 o 08
           else
-            EDITION_STR="${{ github.event.inputs.edition_number }}"
+            echo "::error::Número de edición inválido: se espera un número (ej.: 08) o 'auto'."; exit 1
           fi
           echo "number=$EDITION_STR" >> $GITHUB_OUTPUT
           echo "  📌 Edición: #$EDITION_STR"
@@ -198,11 +211,16 @@ jobs:
           MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
           MS_SENDER_EMAIL:  ${{ secrets.MS_SENDER_EMAIL }}
           REVIEWER_EMAIL:   ${{ secrets.REVIEWER_EMAIL }}
+          ED:        ${{ steps.edition.outputs.number || steps.check_date.outputs.edition || '??' }}
+          PUB_DATE:  ${{ steps.check_date.outputs.publication_date }}
+          GENERAR:   ${{ steps.generar.outcome || 'no ejecutado' }}
+          TRADUCIR:  ${{ steps.traducir.outcome || 'no ejecutado' }}
+          GUARDAR:   ${{ steps.guardar.outcome || 'no ejecutado' }}
+          LOG_URL:   ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           python3 -m pip install -q requests
-          ED="${{ steps.edition.outputs.number || steps.check_date.outputs.edition || '??' }}"
           python3 avisar.py "NextTech — la generación de la #${ED} NO ha terminado" \
-            "La generación de la #${ED} (publicación: ${{ steps.check_date.outputs.publication_date }}) ha fallado o se ha cancelado. Resultado de los pasos: generar=${{ steps.generar.outcome || 'no ejecutado' }}, traducir=${{ steps.traducir.outcome || 'no ejecutado' }}, guardar=${{ steps.guardar.outcome || 'no ejecutado' }}. Log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} . Si la carpeta ${ED}/ no existe, el cron del próximo miércoles lo volverá a intentar; para no esperar, lanza 'NextTech — Generación mensual' a mano desde Actions."
+            "La generación de la #${ED} (publicación: ${PUB_DATE}) ha fallado o se ha cancelado. Resultado de los pasos: generar=${GENERAR}, traducir=${TRADUCIR}, guardar=${GUARDAR}. Log: ${LOG_URL} . Si la carpeta ${ED}/ no existe, el cron del próximo miércoles lo volverá a intentar; para no esperar, lanza 'NextTech — Generación mensual' a mano desde Actions."
 
       - name: 🏷️ Nombre de artefacto seguro
         if: always()
