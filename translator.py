@@ -133,7 +133,11 @@ def inject_i18n(html: str, translations: dict) -> str:
     if html[end : end + 1] == ";":
         end += 1
 
-    replacement = "const I18N = " + json.dumps(translations, ensure_ascii=False, indent=2) + ";"
+    # El JSON va dentro de un <script>: un texto con </script> o <!-- lo cerraría
+    # antes de tiempo. Se escriben con escapes que JSON y JavaScript leen igual.
+    cuerpo = json.dumps(translations, ensure_ascii=False, indent=2)
+    cuerpo = cuerpo.replace("</", "<\\/").replace("<!--", "\\u003c!--")
+    replacement = "const I18N = " + cuerpo + ";"
     return html[:start] + replacement + html[end:]
 
 

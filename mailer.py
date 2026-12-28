@@ -7,6 +7,7 @@ Usa email_template.html — layout de tabla, estilos inline, sin JS ni animacion
 
 import html as html_lib
 import os
+import re
 import requests
 from datetime import datetime
 
@@ -77,7 +78,30 @@ def get_access_token() -> str:
     return token
 
 
+_RE_ETIQUETA_OK = re.compile(r"&lt;(/?)(p|ul|ol|li|strong|em|b|br)\b(?:(?!&gt;).)*?(/?)&gt;", re.I | re.S)
+
+
+def _texto_seguro(valor) -> str:
+    """Texto escrito por el modelo (o leído de una edición) listo para el correo:
+    se escapa todo y solo se devuelven las etiquetas de formato básicas, con los
+    atributos quitados. Así un texto no puede meter enlaces, imágenes ni estilos."""
+    plano = html_lib.escape(html_lib.unescape(str(valor or "")), quote=True)
+    return _RE_ETIQUETA_OK.sub(lambda m: f"<{m.group(1)}{m.group(2).lower()}{m.group(3)}>", plano)
+
+
+def _url_segura(valor) -> str:
+    """Solo http(s), y escapada para ir dentro de un atributo href."""
+    url = str(valor or "").strip()
+    return html_lib.escape(url, quote=True) if re.match(r"https?://[^\s\"'<>`\\]+$", url, re.I) else "#"
+
+
+def _items_seguros(items: list) -> list:
+    return [{k: (_url_segura(v) if k == "url" else v if k == "tipo" else _texto_seguro(v)) for k, v in it.items()}
+            for it in (items or []) if isinstance(it, dict)]
+
+
 def _build_radar_html(radar_items: list) -> str:
+    radar_items = _items_seguros(radar_items)
     rows = ""
     for i, item in enumerate(radar_items):
         dot_color = _RADAR_DOT_COLORS[i % len(_RADAR_DOT_COLORS)]
@@ -105,6 +129,7 @@ def _build_radar_html(radar_items: list) -> str:
 
 
 def _build_enlaces_html(enlaces_items: list) -> str:
+    enlaces_items = _items_seguros(enlaces_items)
     blocks = ""
     for i, e in enumerate(enlaces_items):
         tipo    = e.get("tipo", "articulo")
@@ -142,8 +167,8 @@ def _build_avisos_html(avisos: list) -> str:
 
 def _caso_texto(caso: dict) -> str:
     """Texto de la alerta con el cierre propio de IT, si lo hay, en párrafo aparte."""
-    texto, cierre = caso.get("texto", ""), (caso.get("cierre_it") or "").strip()
-    return f"{texto}<br><br><strong>{html_lib.escape(cierre)}</strong>" if cierre else texto
+    texto, cierre = _texto_seguro(caso.get("texto", "")), (caso.get("cierre_it") or "").strip()
+    return f"{texto}<br><br><strong>{_texto_seguro(cierre)}</strong>" if cierre else texto
 
 
 def build_email_html(content: dict, edition: str, web_url: str, timestamp: str) -> str:
@@ -184,6 +209,14 @@ def build_email_html(content: dict, edition: str, web_url: str, timestamp: str) 
         "[[ENLACES_ITEMS]]":  _build_enlaces_html(content.get("enlaces", [])),
         "[[AVISOS]]":         _build_avisos_html(content.get("avisos_revision", [])),
     }
+
+    # Lo que escribe el modelo se limpia antes de entrar en el correo; lo que
+    # construye este módulo (radar, recursos, avisos, alerta) ya viene limpio.
+    for clave in list(replacements):
+        if clave == "[[INTRO]]" or (clave.endswith(("_TITULO]]", "_TEXTO]]")) and clave != "[[CASO_TEXTO]]"):
+            replacements[clave] = _texto_seguro(replacements[clave])
+        elif clave.endswith("_URL]]") and clave != "[[WEB_URL]]":
+            replacements[clave] = _url_segura(replacements[clave])
 
     for placeholder, value in replacements.items():
         html = html.replace(placeholder, str(value))

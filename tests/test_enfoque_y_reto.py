@@ -144,7 +144,30 @@ class Seguridad(unittest.TestCase):
         os.environ.setdefault("MS_TENANT_ID", "x")
         import mailer
         t = mailer._caso_texto({"texto": "Texto.", "cierre_it": "Nuestro consejo: <b>x</b>"})
-        self.assertIn("<strong>Nuestro consejo: &lt;b&gt;x&lt;/b&gt;</strong>", t)
+        self.assertIn("<strong>Nuestro consejo: <b>x</b></strong>", t)
+        c = contenido()
+        c["ia_dia"].update(titulo='Hola <a href="https://malo.example">pulsa</a>', url="javascript:alert(1)",
+                           texto="<p>Uno & dos</p><img src=x onerror=y><strong onclick=z>no</strong>")
+        c["radar"][0].update(titulo="<script>x</script>", url='https://medio.example/a" x="')
+        correo = mailer.build_email_html(c, "09", "https://nexttech.example/09/", "prueba")
+        # Lo no permitido queda como texto inerte; lo permitido pierde sus atributos.
+        self.assertEqual(mailer._texto_seguro('<ol style="margin:0">a</ol><strong onclick=z>b</strong>'), "<ol>a</ol><strong>b</strong>")
+        for malo in ("<a href=\"https://malo", "javascript:", "<img", "<script>x", "onclick", 'x=""'):
+            self.assertFalse(malo in correo, malo)
+        self.assertTrue("<p>Uno &amp; dos</p>" in correo)
+
+    def test_i18n_no_puede_cerrar_el_script(self):
+        c = contenido()
+        c["consejo"]["texto"] = "Una frase.</script><script>alert(1)</script><!-- x"
+        html = generator.render_template(c, "09")
+        claves = translator.extract_strings(html)
+        salida = translator.inject_i18n(html, {"es": claves, "en": claves, "fr": claves})
+        bloque = salida[salida.index("const I18N ="):]
+        bloque = bloque[:bloque.index("};") + 1]
+        self.assertNotIn("</script>", bloque)
+        self.assertNotIn("<!--", bloque)
+        leido = json.JSONDecoder().raw_decode(bloque[bloque.index("{"):])[0]
+        self.assertEqual(leido["es"], claves)
 
 
 class Reparto(unittest.TestCase):
