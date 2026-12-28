@@ -47,7 +47,8 @@ certificación ENS de LOGNEXT.
 nexttech/
 ├── .github/workflows/monthly.yml   # Cron: todos los miércoles 07:00 UTC — genera desde 14 días antes del primer miércoles si la carpeta NN/ aún no existe (NO toca la portada); avisa por correo si falla
 ├── .github/workflows/aprobar.yml   # Manual (1 clic): marca una edición como APROBADA en published.json
-├── .github/workflows/portada.yml   # Cron: miércoles 05:00 UTC — conmuta la portada el primer miércoles SOLO si hay edición aprobada
+├── .github/workflows/portada.yml   # Cron: miércoles 04:17 UTC + respaldo 05:47 UTC — conmuta la portada a partir del primer miércoles SOLO si hay edición aprobada
+├── portada_estado.py                # Decide si portada.yml conmuta: fecha (hoy ≥ día de publicación) + candados. No modifica nada
 ├── published.json                   # Doble candado: {"publicada": NN, "aprobada": NN} — la fuente de verdad de la portada
 ├── avisar.py                        # Aviso breve por correo (Graph API) — lo usan portada.yml si no puede conmutar y monthly.yml si la generación falla
 ├── main.py                          # Orquestador principal
@@ -66,7 +67,7 @@ nexttech/
 1. GitHub Pages → guarda la edición en nexttech.lognext.com/XX (accesible por URL directa; la PORTADA no cambia)
 1. Microsoft Graph API → borrador a sistemas@lognext.com + miguel.aparicio@lognext.com (07:00 UTC)
 1. Ventana de 14 días naturales (10 laborables) de revisión → Miguel APRUEBA con 1 clic (aprobar.yml)
-1. Primer miércoles 05:00 UTC → portada.yml conmuta la portada y el manifiesto SOLO si la edición está aprobada; después, envío manual desde Outlook esa misma mañana
+1. Primer miércoles 04:17 UTC (respaldo 05:47 UTC) → portada.yml conmuta la portada y el manifiesto SOLO si la edición está aprobada (si el cron llega tarde o la aprobación es posterior, conmuta en la siguiente pasada); después, envío manual desde Outlook esa misma mañana
 
 **Calendario editorial:**
 
@@ -75,7 +76,7 @@ nexttech/
 | Generación | Miércoles exactamente 14 días naturales antes del primer miércoles del mes (cae los días 15-24 del mes anterior), 07:00 UTC (09:00 Madrid en verano, 08:00 en invierno). Si ese día el cron llega tarde o la generación falla, se genera en la siguiente pasada mientras la carpeta `NN/` no exista. NO toca la portada | `monthly.yml` automático |
 | Revisión | Ventana de 14 días naturales = 10 laborables sin festivos (miércoles de generación → primer miércoles) | Borrador por email + preview web en `/XX/` (URL directa, sin enlazar) |
 | Aprobación | Cualquier día de la ventana, con 1 clic (valida que la carpeta existe; queda auditado quién y cuándo) | `aprobar.yml` manual (Miguel) |
-| Portada | Primer miércoles, 05:00 UTC (07:00 Madrid en verano, 06:00 en invierno) — SOLO si la edición está aprobada Y su carpeta existe; si no, no cambia y avisa por correo | `portada.yml` automático (dispatch manual para retrasos, p. ej. enero) |
+| Portada | Primer miércoles, dos pasadas: 04:17 UTC y 05:47 UTC de respaldo (06:17 y 07:47 Madrid en verano, 05:17 y 06:47 en invierno). Si la primera ya conmutó, la segunda no hace nada ni avisa. Conmuta cuando hoy ≥ primer miércoles, no solo ese día: vale una pasada retrasada o la del miércoles siguiente. SOLO si la edición está aprobada Y su carpeta existe; si no, no cambia y avisa por correo | `portada.yml` automático (dispatch manual para retrasos, p. ej. enero) |
 | Publicación (envío a todos) | Primer miércoles del mes, por la mañana (la portada ya habrá conmutado) | Manual desde Outlook (Miguel) |
 
 Histórico:
@@ -95,6 +96,21 @@ Histórico:
   APROBADA (aprobar.yml → published.json). Sin aprobación, la portada no
   cambia y avisa por correo. Motivo: la #03 estuvo de portada sin revisar
   desde su generación (26-jul) hasta el revert manual (28-jul).
+- 2026-10-29 — `portada.yml` pasa de una pasada a las 05:00 UTC a DOS pasadas
+  los miércoles: 04:17 UTC y 05:47 UTC (la segunda es el respaldo). Motivo:
+  GitHub encola a las horas en punto los crons de medio mundo y la pasada de
+  las 05:00 llegaba tarde o no llegaba (septiembre: conmutó a las 06:55 UTC;
+  octubre: a las 07:12 aún no había corrido y se lanzó a mano). Nuevo estado
+  `ya_publicada` (aprobada = publicada = edición que toca este mes y el
+  redirect ya apunta ahí): la pasada de respaldo no toca nada y NO avisa.
+- 2026-12-28 — la portada conmuta con «hoy ≥ día de publicación de la edición
+  aprobada» en vez de «hoy es el primer miércoles». Motivo: los crons llegan
+  con horas de retraso (el 23-dic la pasada de las 05:00 UTC corrió a las
+  11:57; la del miércoles 2-dic, el jueves 3) y una pasada del primer miércoles
+  ejecutada ya en jueves no conmutaba ni avisaba. La decisión pasa de bash a
+  `portada_estado.py`. El aviso por correo lo envía solo la pasada de respaldo
+  (un correo, no dos) y se repite cada miércoles mientras la edición del mes
+  siga sin publicar.
 
 Reglas del calendario (CRÍTICO — historial de fallos de cron):
 
@@ -132,12 +148,19 @@ Reglas del calendario (CRÍTICO — historial de fallos de cron):
   `publication_date` permiten fijar número y mes/año si se regenera fuera del
   calendario (`auto` = próximo primer miércoles).
 - **Doble candado de portada**: generar NUNCA cambia la portada ni
-  `editions.json`. La portada solo la conmuta `portada.yml` (primer miércoles,
-  o su dispatch manual) y siempre con los dos candados: edición marcada como
+  `editions.json`. La portada solo la conmuta `portada.yml` (a partir del primer
+  miércoles, o su dispatch manual) y siempre con los dos candados: edición marcada como
   `aprobada` en `published.json` (vía `aprobar.yml`) Y carpeta `NN/index.html`
   existente. Sin aprobación la portada no cambia y se avisa por correo
   (`avisar.py`). El `editions.json` público solo lista ediciones publicadas
   (`PUBLISHED_MAX` en `gen_editions.py`). El CNAME no se toca jamás.
+- Los crons de `portada.yml` (`17 4 * * 3` y `47 5 * * 3`) siguen la misma regla
+  anti-OR y además evitan los minutos en punto (ver histórico 2026-10-29).
+- **Fecha de la portada**: `portada_estado.py` conmuta si hoy ≥ día de
+  publicación de la edición aprobada (primer miércoles de su mes). Nunca volver
+  a «solo si hoy es el primer miércoles»: un cron retrasado al jueves se lo
+  salta. Una edición aprobada antes de su fecha no se adelanta; el lanzamiento
+  manual sí omite la fecha, nunca los candados.
 
 **Recordatorio de mitad de mes — ELIMINADO 2026-07-21 (nota histórica):**
 
